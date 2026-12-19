@@ -21,10 +21,10 @@ export function CityPickerSheet({
   onSelect,
   onClose,
 }: Props) {
-  const { t } = useTranslation(["home", "vehicles"]);
+  const { t } = useTranslation("home");
   const options = SEARCH_CITIES.map((city) => ({
     value: city.cityKey,
-    label: t(`vehicles:locations.${city.cityKey}`),
+    label: t(`cities.${city.cityKey}`),
   }));
 
   return (

@@ -27,7 +27,7 @@ export const BookingRequestCard = memo(function BookingRequestCard({
   booking: WelmBookingDto;
   onPress?: (bookingId: string) => void;
 }) {
-  const { t } = useTranslation(["bookings", "common", "payments"]);
+  const { t } = useTranslation(["bookings", "common"]);
   const queryClient = useQueryClient();
   const [paying, setPaying] = useState(false);
   const needsPay = bookingNeedsPayment(booking);
@@ -96,7 +96,7 @@ export const BookingRequestCard = memo(function BookingRequestCard({
       }
       if (result.status !== "success") {
         Alert.alert(
-          t("payments:error-title", { defaultValue: "Payment failed" }),
+          t("pay-error-title"),
           result.error.message,
         );
         return;
@@ -119,7 +119,7 @@ export const BookingRequestCard = memo(function BookingRequestCard({
       );
     } catch (error) {
       Alert.alert(
-        t("payments:error-title", { defaultValue: "Payment failed" }),
+        t("pay-error-title"),
         error instanceof Error ? error.message : t("common:error"),
       );
     } finally {
@@ -142,7 +142,7 @@ export const BookingRequestCard = memo(function BookingRequestCard({
       );
     } catch (error) {
       Alert.alert(
-        t("payments:error-title", { defaultValue: "Payment failed" }),
+        t("pay-error-title"),
         error instanceof Error ? error.message : t("common:error"),
       );
     } finally {

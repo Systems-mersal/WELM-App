@@ -51,5 +51,11 @@
   "fleet-empty": "لا توجد سيارات متاحة حالياً.",
   "search-empty": "لا توجد سيارات تطابق «{{query}}» في هذه المنطقة.",
   "search-clear": "مسح البحث",
-  "user-name": "ضيف"
+  "user-name": "ضيف",
+  "cities": {
+    "khobar": "الخبر",
+    "dammam": "الدمام",
+    "riyadh": "الرياض",
+    "jeddah": "جدة"
+  }
 }

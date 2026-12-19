@@ -51,5 +51,11 @@
   "fleet-empty": "No cars available right now.",
   "search-empty": "No cars match “{{query}}” in this area.",
   "search-clear": "Clear search",
-  "user-name": "Guest"
+  "user-name": "Guest",
+  "cities": {
+    "khobar": "Khobar",
+    "dammam": "Dammam",
+    "riyadh": "Riyadh",
+    "jeddah": "Jeddah"
+  }
 }
