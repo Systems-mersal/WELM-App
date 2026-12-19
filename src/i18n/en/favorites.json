@@ -2,5 +2,6 @@
   "title": "Favorites",
   "count": "{{count}} cars in favorites",
   "empty": "No favorite cars yet",
-  "empty-desc": "Save cars you like to find them here easily"
+  "empty-desc": "Tap the heart on a car to save it here.",
+  "unavailable": "Your saved cars are no longer available."
 }

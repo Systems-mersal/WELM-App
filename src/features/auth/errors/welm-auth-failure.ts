@@ -1,5 +1,6 @@
 import { Alert } from "react-native";
 
+import i18n from "../../../i18n";
 import { WelmAuthApiError } from "../api/types";
 
 export type WelmAuthFailurePayload = {
@@ -36,6 +37,9 @@ export function welmAuthUserMessage(
   copy: { unavailable: string; fallback: string },
 ): string {
   if (error instanceof WelmAuthApiError) {
+    if (error.code === "network") {
+      return i18n.t("common:offline.message");
+    }
     if (error.code === "undeployed" || error.code === "disabled") {
       return copy.unavailable;
     }

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,8 +12,8 @@ import {
   computeLocalQuote,
   WELM_MAX_RENTAL_DAYS,
 } from "../../features/bookings";
-import { useWelmVehicle } from "../../features/vehicles";
-import { getVehicleById } from "../../constants/vehicles";
+import { SelectSheet } from "../../components/sheets/SelectSheet";
+import { useWelmVehicle, useWelmVehicleBranches } from "../../features/vehicles";
 import { useRtl } from "../../hooks/useRtl";
 import type { RootStackParamList } from "../../navigation/types";
 import { useBookingDraftStore } from "../../stores/booking-draft-store";
@@ -57,13 +57,27 @@ export function BookingDatesScreen({ navigation, route }: Props) {
   const [rangeEnd, setRangeEnd] = useState<Date | null>(null);
   const [rangeError, setRangeError] = useState<"max-days" | null>(null);
   const [differentReturn, setDifferentReturn] = useState(false);
+  const [returnBranchId, setReturnBranchId] = useState<string | null>(null);
+  const [branchSheetOpen, setBranchSheetOpen] = useState(false);
 
-  const mockVehicle = getVehicleById(route.params.vehicleId);
-  const { data: apiVehicle } = useWelmVehicle(
-    mockVehicle ? undefined : route.params.vehicleId,
-  );
-  const vehicle = mockVehicle ?? apiVehicle;
+  const {
+    data: vehicle,
+    isPending: vehiclePending,
+    isError: vehicleError,
+    refetch: refetchVehicle,
+  } = useWelmVehicle(route.params.vehicleId);
+  const { data: branches } = useWelmVehicleBranches(route.params.vehicleId);
   const dailyRate = vehicle?.pricePerDay ?? 0;
+
+  // Return choices are the company's other branches. With none on offer the
+  // car simply goes back to where it was picked up.
+  const returnBranches = useMemo(
+    () => (branches ?? []).filter((branch) => branch.id !== vehicle?.branchId),
+    [branches, vehicle?.branchId],
+  );
+  const returnBranch =
+    returnBranches.find((branch) => branch.id === returnBranchId) ?? null;
+  const pickupLabel = vehicle?.locationLabel ?? "";
 
   const setDates = useBookingDraftStore((state) => state.setDates);
   const setQuote = useBookingDraftStore((state) => state.setQuote);
@@ -145,7 +159,9 @@ export function BookingDatesScreen({ navigation, route }: Props) {
   };
 
   const canContinue = Boolean(
-    rangeStart &&
+    vehicle &&
+      (!differentReturn || returnBranch) &&
+      rangeStart &&
       rangeEnd &&
       selectedDays >= 1 &&
       selectedDays <= WELM_MAX_RENTAL_DAYS &&
@@ -153,7 +169,7 @@ export function BookingDatesScreen({ navigation, route }: Props) {
   );
 
   const handleContinue = () => {
-    if (!rangeStart || !rangeEnd) return;
+    if (!rangeStart || !rangeEnd || !vehicle) return;
     const pad = (n: number) => n.toString().padStart(2, "0");
     const startStr = `${rangeStart.getFullYear()}-${pad(rangeStart.getMonth() + 1)}-${pad(rangeStart.getDate())}`;
     const endStr = `${rangeEnd.getFullYear()}-${pad(rangeEnd.getMonth() + 1)}-${pad(rangeEnd.getDate())}`;
@@ -164,11 +180,42 @@ export function BookingDatesScreen({ navigation, route }: Props) {
     setDates(startStr, endStr);
     setQuote(nextQuote);
     setLocations(
-      vehicle?.locationLabel ?? t("pickup-location-value"),
-      differentReturn ? t("pickup-location-value") : null,
+      pickupLabel
+        ? { branchId: vehicle.branchId ?? null, label: pickupLabel }
+        : null,
+      differentReturn && returnBranch
+        ? { branchId: returnBranch.id, label: returnBranch.name }
+        : null,
     );
     navigation.navigate("BookingExtras", { vehicleId: route.params.vehicleId });
   };
+
+  if (!vehicle) {
+    return (
+      <View className="flex-1 bg-backgroundWarm">
+        <BookingStepHeader
+          step={t("step", { current: 1, total: 4 })}
+          title={t("title")}
+          onBack={() => navigation.goBack()}
+        />
+        <View className="flex-1 items-center justify-center gap-3 px-6">
+          {vehiclePending && !vehicleError ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : (
+            <>
+              <AppText className="text-center">{t("common:error")}</AppText>
+              <AppButton
+                label={t("common:retry")}
+                onPress={() => {
+                  void refetchVehicle();
+                }}
+              />
+            </>
+          )}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-backgroundWarm">
@@ -192,7 +239,7 @@ export function BookingDatesScreen({ navigation, route }: Props) {
                 {t("pickup-location")}
               </AppText>
               <AppText variant="label" className="mt-1 text-start">
-                {vehicle?.locationLabel ?? t("pickup-location-value")}
+                {pickupLabel || t("pickup-location-unknown")}
               </AppText>
             </View>
             <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
@@ -200,17 +247,52 @@ export function BookingDatesScreen({ navigation, route }: Props) {
             </View>
           </View>
 
-          <View className="my-4 h-px bg-border" />
+          {returnBranches.length > 0 ? (
+            <>
+              <View className="my-4 h-px bg-border" />
 
-          <View className="flex-row items-center justify-between gap-3">
-            <AppText variant="body" className="flex-1 text-start">
-              {t("different-return-location")}
-            </AppText>
-            <ToggleSwitch
-              value={differentReturn}
-              onValueChange={setDifferentReturn}
-            />
-          </View>
+              <View className="flex-row items-center justify-between gap-3">
+                <AppText variant="body" className="flex-1 text-start">
+                  {t("different-return-location")}
+                </AppText>
+                <ToggleSwitch
+                  value={differentReturn}
+                  onValueChange={(next) => {
+                    setDifferentReturn(next);
+                    if (next && !returnBranch) {
+                      setBranchSheetOpen(true);
+                    }
+                  }}
+                />
+              </View>
+
+              {differentReturn ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("return-location")}
+                  onPress={() => setBranchSheetOpen(true)}
+                  className="mt-4 flex-row items-center justify-between gap-3 rounded-2xl border border-border px-4 py-3 active:opacity-70"
+                >
+                  <View className="flex-1 items-start">
+                    <AppText variant="caption" muted>
+                      {t("return-location")}
+                    </AppText>
+                    <AppText
+                      variant="label"
+                      className={`mt-1 text-start ${returnBranch ? "" : "text-textMuted"}`}
+                    >
+                      {returnBranch
+                        ? [returnBranch.name, returnBranch.city]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : t("choose-return-location")}
+                    </AppText>
+                  </View>
+                  <AppIcon name={chevronEnd} size={16} color={colors.textMuted} />
+                </Pressable>
+              ) : null}
+            </>
+          ) : null}
         </View>
 
         <View className="mt-4 rounded-[20px] bg-white px-[18px] py-[18px]">
@@ -307,6 +389,19 @@ export function BookingDatesScreen({ navigation, route }: Props) {
           </View>
         </View>
       </ScrollView>
+
+      <SelectSheet
+        visible={branchSheetOpen}
+        title={t("return-location")}
+        options={returnBranches.map((branch) => ({
+          value: branch.id,
+          label: [branch.name, branch.city].filter(Boolean).join(" · "),
+        }))}
+        selected={returnBranchId ?? undefined}
+        onSelect={setReturnBranchId}
+        onClose={() => setBranchSheetOpen(false)}
+        closeLabel={t("common:cancel")}
+      />
 
       <StickyBottomBar>
         <View className="flex-row items-center justify-between">

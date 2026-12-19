@@ -3,21 +3,21 @@ import { ActivityIndicator, Alert, Image, ScrollView, View } from "react-native"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { isAxiosError } from "axios";
 
 import { AppButton } from "../../components/buttons/AppButton";
-import { useVehicleLabel } from "../../components/common/CategoryChips";
 import { AppIcon } from "../../components/icons/AppIcon";
 import { AppText } from "../../components/typography/AppText";
-import { getVehicleById } from "../../constants/vehicles";
 import {
   computeInclusiveDays,
   createWelmBooking,
+  useWelmBookingQuote,
   toEndOfDayIso,
   toStartOfDayIso,
   WELM_MAX_RENTAL_DAYS,
 } from "../../features/bookings";
-import { useWelmVehicle } from "../../features/vehicles";
+import { useWelmVehicle, vehicleLabel } from "../../features/vehicles";
+import { trackEvent } from "../../lib/analytics";
+import { apiErrorCode, apiErrorMessage } from "../../lib/api-error";
 import type { RootStackParamList } from "../../navigation/types";
 import { useBookingDraftStore } from "../../stores/booking-draft-store";
 import { colors } from "../../theme/colors";
@@ -34,7 +34,7 @@ function parseDateOnly(value: string | null): Date | null {
 }
 
 export function BookingReviewScreen({ navigation, route }: Props) {
-  const { t } = useTranslation(["booking-review", "booking-dates", "vehicles", "common"]);
+  const { t } = useTranslation(["booking-review", "booking-dates", "common"]);
   const insets = useSafeAreaInsets();
   const [submitting, setSubmitting] = useState(false);
 
@@ -42,33 +42,48 @@ export function BookingReviewScreen({ navigation, route }: Props) {
   const setLastBookingId = useBookingDraftStore((s) => s.setLastBookingId);
   const resetDraft = useBookingDraftStore((s) => s.reset);
 
-  const mockVehicle = getVehicleById(route.params.vehicleId);
-  const { data: apiVehicle } = useWelmVehicle(
-    mockVehicle ? undefined : route.params.vehicleId,
-  );
-  const vehicle = mockVehicle ?? apiVehicle;
-  const { name: vehicleName } = useVehicleLabel(
-    vehicle ?? {
-      id: route.params.vehicleId,
-      brand: "",
-      model: "",
-      pricePerDay: 0,
-      rating: 0,
-      category: "luxury",
-      image: "",
-      imageSource: { uri: "" },
-      seats: 5,
-      transmission: "automatic",
-      fuelType: "petrol",
-    },
+  const {
+    data: vehicle,
+    isPending: vehiclePending,
+    refetch: refetchVehicle,
+  } = useWelmVehicle(route.params.vehicleId);
+  const vehicleName = vehicle ? vehicleLabel(vehicle).name : "";
+
+  const start = parseDateOnly(draft.startDate);
+  const end = parseDateOnly(draft.endDate);
+  const startAt = start ? toStartOfDayIso(start, 10, 0) : null;
+  const endAt = end ? toEndOfDayIso(end, 16, 0) : null;
+  const extraCodes = useMemo(
+    () => draft.extras.map((extra) => extra.code),
+    [draft.extras],
   );
 
-  const days = draft.quotedDays || 1;
-  const dailyRate = draft.quotedDailyRate || vehicle?.pricePerDay || 0;
-  const extrasTotal = draft.quotedExtrasTotal || 0;
+  // The server prices the booking. The draft numbers are only an estimate
+  // shown until the quote arrives (or when an older server has no quote API).
+  const { data: serverQuote, isFetching: quoteLoading } = useWelmBookingQuote(
+    startAt && endAt
+      ? {
+          vehicleId: route.params.vehicleId,
+          startAt,
+          endAt,
+          extras: extraCodes,
+        }
+      : null,
+  );
+
+  const days = serverQuote?.quotedDays ?? (draft.quotedDays || 1);
+  const dailyRate =
+    serverQuote?.quotedDailyRate ??
+    (draft.quotedDailyRate || vehicle?.pricePerDay || 0);
+  const extrasTotal =
+    serverQuote?.quotedExtrasTotal ?? (draft.quotedExtrasTotal || 0);
   const rentalTotal = dailyRate * days;
-  const tax = draft.quotedVat;
-  const grandTotal = draft.quotedTotal || rentalTotal + extrasTotal + tax;
+  const tax = serverQuote?.quotedVat ?? draft.quotedVat;
+  const grandTotal =
+    serverQuote?.quotedTotal ??
+    (draft.quotedTotal || rentalTotal + extrasTotal + tax);
+  const isEstimate = !serverQuote;
+  const extrasNames = draft.extras.map((extra) => extra.name).join(" · ");
 
   const dateLabel = useMemo(() => {
     if (!draft.startDate || !draft.endDate) return "—";
@@ -82,20 +97,21 @@ export function BookingReviewScreen({ navigation, route }: Props) {
         amount: rentalTotal,
       },
       ...(extrasTotal > 0
-        ? [{ label: t("extras-line"), amount: extrasTotal }]
+        ? [
+            {
+              label: extrasNames
+                ? t("extras-line-named", { names: extrasNames })
+                : t("extras-line"),
+              amount: extrasTotal,
+            },
+          ]
         : []),
       { label: t("tax-line"), amount: tax },
     ],
-    [dailyRate, days, extrasTotal, rentalTotal, t, tax],
+    [dailyRate, days, extrasNames, extrasTotal, rentalTotal, t, tax],
   );
 
   const handleSubmit = async () => {
-    if (!draft.startDate || !draft.endDate) {
-      Alert.alert(t("common:error"), t("submit-error"));
-      return;
-    }
-    const start = parseDateOnly(draft.startDate);
-    const end = parseDateOnly(draft.endDate);
     if (!start || !end) {
       Alert.alert(t("common:error"), t("submit-error"));
       return;
@@ -114,23 +130,15 @@ export function BookingReviewScreen({ navigation, route }: Props) {
         vehicleId: route.params.vehicleId,
         startAt: toStartOfDayIso(start, 10, 0),
         endAt: toEndOfDayIso(end, 16, 0),
-        pickupLocation: draft.pickupLocation,
-        returnLocation: draft.returnLocation,
-        extras: draft.extras.map((code) => ({
-          code,
-          amount:
-            code === "insurance"
-              ? 200
-              : code === "driver"
-                ? 150
-                : code === "child-seat"
-                  ? 50
-                  : code === "gps"
-                    ? 30
-                    : code === "airport"
-                      ? 100
-                      : 0,
-        })),
+        pickupLocation: draft.pickupLocation?.label ?? null,
+        returnLocation: draft.returnLocation?.label ?? null,
+        pickupBranchId: draft.pickupLocation?.branchId ?? null,
+        returnBranchId: draft.returnLocation?.branchId ?? null,
+        extras: draft.extras,
+      });
+      trackEvent("booking_request_submitted", {
+        days: booking.quotedDays,
+        extras: draft.extras.length,
       });
       setLastBookingId(booking.id);
       const vehicleId = route.params.vehicleId;
@@ -140,11 +148,8 @@ export function BookingReviewScreen({ navigation, route }: Props) {
         bookingId: booking.id,
       });
     } catch (error) {
-      const body = isAxiosError(error)
-        ? (error.response?.data as { error?: string; code?: string } | undefined)
-        : undefined;
-      const message = String(body?.error ?? "");
-      if (body?.code === "max_days_exceeded") {
+      const message = apiErrorMessage(error) ?? "";
+      if (apiErrorCode(error) === "max_days_exceeded") {
         Alert.alert(
           t("common:error"),
           t("booking-dates:max-days", { max: WELM_MAX_RENTAL_DAYS }),
@@ -166,8 +171,20 @@ export function BookingReviewScreen({ navigation, route }: Props) {
 
   if (!vehicle) {
     return (
-      <View className="flex-1 items-center justify-center bg-backgroundWarm">
-        <AppText>{t("common:error")}</AppText>
+      <View className="flex-1 items-center justify-center gap-3 bg-backgroundWarm px-6">
+        {vehiclePending ? (
+          <ActivityIndicator color={colors.primary} />
+        ) : (
+          <>
+            <AppText className="text-center">{t("common:error")}</AppText>
+            <AppButton
+              label={t("common:retry")}
+              onPress={() => {
+                void refetchVehicle();
+              }}
+            />
+          </>
+        )}
       </View>
     );
   }
@@ -202,15 +219,23 @@ export function BookingReviewScreen({ navigation, route }: Props) {
             <View className="mt-1 flex-row items-center gap-1">
               <AppIcon name="map-pin" size={12} color={colors.textMuted} />
               <AppText variant="caption" muted>
-                {draft.pickupLocation || t("location-value")}
+                {draft.pickupLocation?.label || t("location-value")}
               </AppText>
             </View>
+            {draft.returnLocation ? (
+              <View className="mt-1 flex-row items-center gap-1">
+                <AppIcon name="map-pin" size={12} color={colors.textMuted} />
+                <AppText variant="caption" muted>
+                  {t("return-to", { location: draft.returnLocation.label })}
+                </AppText>
+              </View>
+            ) : null}
           </View>
           <View className="h-[70px] w-[100px] items-center justify-center overflow-hidden rounded-2xl bg-background">
             <Image
               source={vehicle.imageSource}
-              style={{ width: 90, height: 54 }}
-              resizeMode="contain"
+              style={{ width: 100, height: 70 }}
+              resizeMode={vehicle.hasPhoto ? "cover" : "contain"}
             />
           </View>
         </View>
@@ -240,6 +265,18 @@ export function BookingReviewScreen({ navigation, route }: Props) {
               {grandTotal} {t("common:currency")}
             </AppText>
           </View>
+          {quoteLoading ? (
+            <View className="mt-3 flex-row items-center gap-2">
+              <ActivityIndicator size="small" color={colors.primary} />
+              <AppText variant="caption" muted>
+                {t("quote-loading")}
+              </AppText>
+            </View>
+          ) : isEstimate ? (
+            <AppText variant="caption" muted className="mt-3 text-start">
+              {t("quote-estimate")}
+            </AppText>
+          ) : null}
         </View>
 
         <View className="mt-4 rounded-[20px] border border-border bg-primaryMuted/40 px-4 py-3">
@@ -260,6 +297,7 @@ export function BookingReviewScreen({ navigation, route }: Props) {
         ) : (
           <AppButton
             label={t("submit-request")}
+            disabled={quoteLoading}
             onPress={() => {
               void handleSubmit();
             }}

@@ -1,12 +1,29 @@
 import { create } from "zustand";
 
+/** One chosen extra, as the server catalog described it. */
+export type BookingDraftExtra = {
+  code: string;
+  name: string;
+  /** Line total before VAT for the selected days. */
+  amount: number;
+};
+
+export type BookingDraftLocation = {
+  /** Tajeer Plus branch id. */
+  branchId: string | null;
+  /** Branch name shown to the customer. */
+  label: string;
+};
+
 export type BookingDraft = {
   vehicleId: string | null;
   startDate: string | null;
   endDate: string | null;
-  pickupLocation: string | null;
-  returnLocation: string | null;
-  extras: string[];
+  /** Branch the car is collected from (the car's own branch). */
+  pickupLocation: BookingDraftLocation | null;
+  /** Branch the car goes back to; null = same as pickup. */
+  returnLocation: BookingDraftLocation | null;
+  extras: BookingDraftExtra[];
   quotedDays: number;
   quotedDailyRate: number;
   quotedExtrasTotal: number;
@@ -20,8 +37,8 @@ type BookingDraftState = BookingDraft & {
   setVehicleId: (vehicleId: string) => void;
   setDates: (startDate: string, endDate: string) => void;
   setLocations: (
-    pickupLocation: string | null,
-    returnLocation: string | null,
+    pickupLocation: BookingDraftLocation | null,
+    returnLocation: BookingDraftLocation | null,
   ) => void;
   setQuote: (quote: {
     quotedDays: number;
@@ -31,7 +48,7 @@ type BookingDraftState = BookingDraft & {
     quotedVat: number;
     quotedTotal: number;
   }) => void;
-  setExtras: (extras: string[]) => void;
+  setExtras: (extras: BookingDraftExtra[]) => void;
   setLastBookingId: (id: string | null) => void;
   reset: () => void;
 };

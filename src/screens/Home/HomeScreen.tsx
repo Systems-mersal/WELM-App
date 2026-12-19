@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, View, useWindowDimensions } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,7 @@ import { EnableLocationCard } from "./components/EnableLocationCard";
 import { HomeHeader } from "./components/HomeHeader";
 import { NearbyMap } from "./components/NearbyMap";
 import { Screen } from "../../components/common/Screen";
+import { filterVehiclesByQuery } from "../../features/vehicles";
 import { useFilteredVehicles } from "../../hooks/useFilteredVehicles";
 import { useLocationStore } from "../../stores/location-store";
 import type { CityKey } from "../../constants/search-cities";
@@ -38,8 +39,16 @@ export function HomeScreen() {
   const [mapGesture, setMapGesture] = useState(false);
   const { height: windowHeight } = useWindowDimensions();
   const mapHeight = Math.round(windowHeight * 0.3);
-  const { vehicles, isLoading, isError, isEmpty, refetch } =
+  const { vehicles: nearbyVehicles, isLoading, isError, isEmpty, refetch } =
     useFilteredVehicles();
+  const [search, setSearch] = useState("");
+  // The list and the map pins both follow what the customer typed.
+  const vehicles = useMemo(
+    () => filterVehiclesByQuery(nearbyVehicles, search),
+    [nearbyVehicles, search],
+  );
+  const noSearchMatch =
+    search.trim().length > 0 && nearbyVehicles.length > 0 && vehicles.length === 0;
 
   const hasSearchPoint = latitude != null && longitude != null;
   const showLocationPrompt =
@@ -86,6 +95,7 @@ export function HomeScreen() {
   return (
     <Screen
       scrollEnabled={!mapGesture}
+      keyboardShouldPersistTaps="handled"
       className="bg-background"
       edges={["top", "left", "right"]}
       contentClassName="px-6 pt-2"
@@ -131,7 +141,11 @@ export function HomeScreen() {
         {needsCity ? (
           <SelectCityCard onChooseCity={() => setCitySheetOpen(true)} />
         ) : null}
-        <SearchBar placeholder={t("search-placeholder")} />
+        <SearchBar
+          value={search}
+          onChangeText={setSearch}
+          placeholder={t("search-placeholder")}
+        />
         <SectionHeader title={t("available-cars")} />
         {isLoading ? (
           <View className="items-center py-10">
@@ -157,6 +171,19 @@ export function HomeScreen() {
             <AppText variant="body" muted className="text-center">
               {t("fleet-empty")}
             </AppText>
+          </View>
+        ) : noSearchMatch ? (
+          <View className="items-center gap-3 rounded-2xl border border-border bg-white px-4 py-8">
+            <AppText variant="body" muted className="text-center">
+              {t("search-empty", { query: search.trim() })}
+            </AppText>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setSearch("")}
+              className="rounded-pill border border-border px-5 py-2 active:opacity-80"
+            >
+              <AppText variant="caption">{t("search-clear")}</AppText>
+            </Pressable>
           </View>
         ) : (
           <View className="gap-3">

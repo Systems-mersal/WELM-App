@@ -35,5 +35,16 @@
   "pay-rental-label": "تأجير السيارة",
   "pay-success-title": "تم استلام الدفع",
   "pay-success-message": "تم دفع {{total}} {{currency}}. الحجز ينتقل لمرحلة التسليم.",
-  "pay-skip": "تخطي الدفع للتجربة"
+  "pay-skip": "تخطي الدفع للتجربة",
+  "cancel-booking": "إلغاء الحجز",
+  "cancelling": "جارٍ الإلغاء…",
+  "cancel-confirm-title": "إلغاء هذا الحجز؟",
+  "cancel-confirm-message": "سيتم إبلاغ شركة التأجير وإتاحة السيارة لغيرك. لا يمكن التراجع عن الإلغاء.",
+  "cancel-keep": "الإبقاء على الحجز",
+  "cancel-confirm": "إلغاء الحجز",
+  "cancel-success-title": "تم إلغاء الحجز",
+  "cancel-success-message": "تم إلغاء طلب الحجز.",
+  "cancel-error-title": "تعذّر الإلغاء",
+  "cancel-error-message": "لم يتم إلغاء الحجز. حاول مرة أخرى.",
+  "cancel-unavailable": "الإلغاء من التطبيق غير متاح حاليًا. تواصل مع شركة التأجير لإلغاء هذا الحجز."
 }

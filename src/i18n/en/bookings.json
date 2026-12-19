@@ -35,5 +35,16 @@
   "pay-rental-label": "Vehicle rental",
   "pay-success-title": "Payment received",
   "pay-success-message": "Paid {{total}} {{currency}}. Your booking is moving to delivery.",
-  "pay-skip": "Skip payment (test)"
+  "pay-skip": "Skip payment (test)",
+  "cancel-booking": "Cancel booking",
+  "cancelling": "Cancelling…",
+  "cancel-confirm-title": "Cancel this booking?",
+  "cancel-confirm-message": "The rental company will be told and the car will be released. This cannot be undone.",
+  "cancel-keep": "Keep booking",
+  "cancel-confirm": "Cancel booking",
+  "cancel-success-title": "Booking cancelled",
+  "cancel-success-message": "Your booking request was cancelled.",
+  "cancel-error-title": "Could not cancel",
+  "cancel-error-message": "Your booking was not cancelled. Try again.",
+  "cancel-unavailable": "Cancelling from the app is not available yet. Contact the rental company to cancel this booking."
 }

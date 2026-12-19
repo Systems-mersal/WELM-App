@@ -1,16 +1,10 @@
 {
   "welcome": "Welcome",
   "greeting": "Welcome",
-  "user-name": "Ahmed Mohammed",
-  "featured": "Featured Car",
   "available-cars": "Available cars",
-  "view-all": "View All",
   "book-now": "Book Now",
   "per-day": "/day",
-  "search-placeholder": "Search for your dream car...",
-  "active-booking": "You have an active booking now",
-  "active-booking-detail": "Mercedes E-Class - ends tomorrow 4:00 PM",
-  "active-booking-cta": "View Booking",
+  "search-placeholder": "Search by make, model or branch",
   "banner-brand": "WELM",
   "banner-tagline": "For luxury car rental",
   "categories": {
@@ -54,5 +48,8 @@
   "search-nearest-city": "Search this city",
   "sheet-close": "Close",
   "categories-all": "All",
-  "fleet-empty": "No cars available right now."
+  "fleet-empty": "No cars available right now.",
+  "search-empty": "No cars match “{{query}}” in this area.",
+  "search-clear": "Clear search",
+  "user-name": "Guest"
 }

@@ -69,6 +69,8 @@ export {
   loginWelmAccount,
   startWelmPasswordReset,
   completeWelmPasswordReset,
+  changeWelmPassword,
+  deleteWelmAccount,
   fetchWelmCompanies,
   welmCompanyDisplayName,
   patchWelmProfile,

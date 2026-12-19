@@ -16,7 +16,6 @@ import arLocation from "./ar/location.json";
 import arLegal from "./ar/legal.json";
 import arOtp from "./ar/otp.json";
 import arHome from "./ar/home.json";
-import arExplore from "./ar/explore.json";
 import arBookings from "./ar/bookings.json";
 import arFavorites from "./ar/favorites.json";
 import arProfile from "./ar/profile.json";
@@ -27,7 +26,6 @@ import arBookingReview from "./ar/booking-review.json";
 import arBookingConfirmed from "./ar/booking-confirmed.json";
 import arNotifications from "./ar/notifications.json";
 import arDocuments from "./ar/documents.json";
-import arVehicles from "./ar/vehicles.json";
 
 import enCommon from "./en/common.json";
 import enSplash from "./en/splash.json";
@@ -42,7 +40,6 @@ import enLocation from "./en/location.json";
 import enLegal from "./en/legal.json";
 import enOtp from "./en/otp.json";
 import enHome from "./en/home.json";
-import enExplore from "./en/explore.json";
 import enBookings from "./en/bookings.json";
 import enFavorites from "./en/favorites.json";
 import enProfile from "./en/profile.json";
@@ -53,7 +50,6 @@ import enBookingReview from "./en/booking-review.json";
 import enBookingConfirmed from "./en/booking-confirmed.json";
 import enNotifications from "./en/notifications.json";
 import enDocuments from "./en/documents.json";
-import enVehicles from "./en/vehicles.json";
 
 export const namespaces = [
   "common",
@@ -69,7 +65,6 @@ export const namespaces = [
   "legal",
   "otp",
   "home",
-  "explore",
   "bookings",
   "favorites",
   "profile",
@@ -80,7 +75,6 @@ export const namespaces = [
   "booking-confirmed",
   "notifications",
   "documents",
-  "vehicles",
 ] as const;
 
 export type AppNamespace = (typeof namespaces)[number];
@@ -111,7 +105,6 @@ void i18n.use(initReactI18next).init({
       legal: arLegal,
       otp: arOtp,
       home: arHome,
-      explore: arExplore,
       bookings: arBookings,
       favorites: arFavorites,
       profile: arProfile,
@@ -122,7 +115,6 @@ void i18n.use(initReactI18next).init({
       "booking-confirmed": arBookingConfirmed,
       notifications: arNotifications,
       documents: arDocuments,
-      vehicles: arVehicles,
     },
     en: {
       common: enCommon,
@@ -138,7 +130,6 @@ void i18n.use(initReactI18next).init({
       legal: enLegal,
       otp: enOtp,
       home: enHome,
-      explore: enExplore,
       bookings: enBookings,
       favorites: enFavorites,
       profile: enProfile,
@@ -149,7 +140,6 @@ void i18n.use(initReactI18next).init({
       "booking-confirmed": enBookingConfirmed,
       notifications: enNotifications,
       documents: enDocuments,
-      vehicles: enVehicles,
     },
   },
   interpolation: { escapeValue: false },

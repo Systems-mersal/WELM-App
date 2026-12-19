@@ -1,7 +1,8 @@
 import type { ImageSourcePropType } from "react-native";
 
-import { VEHICLE_IMAGES } from "../../../constants/vehicles";
+import placeholderMark from "../../../assets/brand/welm-mark.png";
 import { apiClient } from "../../../lib/api-client";
+import { isEndpointMissing } from "../../../lib/api-error";
 import type { Vehicle, VehicleCategory } from "../../../types";
 
 export type WelmVehicleDto = {
@@ -38,7 +39,7 @@ export type WelmVehicleDetailResponse = {
   vehicle: WelmVehicleDto;
 };
 
-const FALLBACK_IMAGE: ImageSourcePropType = VEHICLE_IMAGES["range-rover"];
+const FALLBACK_IMAGE: ImageSourcePropType = placeholderMark;
 
 function mapCarClass(carClass: string | null): VehicleCategory {
   const value = (carClass ?? "").toLowerCase();
@@ -79,16 +80,16 @@ export function mapWelmVehicleDto(dto: WelmVehicleDto): Vehicle {
     pricePerDay: dto.dailyRate || 0,
     rating: 0,
     category: mapCarClass(dto.carClass),
-    image: photoUri ?? "remote",
     imageSource: photoUri ? { uri: photoUri } : FALLBACK_IMAGE,
+    hasPhoto: Boolean(photoUri),
     gallery: photoUris.map((uri) => ({ uri })),
+    branchId: dto.branch.id ?? undefined,
     locationLabel: branchLabel,
     latitude: dto.branch.latitude ?? undefined,
     longitude: dto.branch.longitude ?? undefined,
     seats: 5,
     transmission: "automatic",
     fuelType: "petrol",
-    featured: false,
   };
 }
 
@@ -123,4 +124,58 @@ export async function fetchWelmVehicle(
     throw new Error("Invalid vehicle response");
   }
   return data.vehicle;
+}
+
+export type WelmBranchDto = {
+  id: string;
+  name: string;
+  city: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+};
+
+/**
+ * GET /api/welm/vehicles/:id/branches — branches of the car's company where
+ * the car can be returned. Empty when Tajeer Plus does not serve it yet.
+ */
+export async function fetchWelmVehicleBranches(
+  vehicleId: string,
+): Promise<WelmBranchDto[]> {
+  try {
+    const { data } = await apiClient.get<{ branches?: WelmBranchDto[] }>(
+      `/api/welm/vehicles/${vehicleId}/branches`,
+    );
+    return (data?.branches ?? []).filter(
+      (branch) => Boolean(branch?.id) && Boolean(branch?.name?.trim()),
+    );
+  } catch (error) {
+    if (isEndpointMissing(error)) {
+      return [];
+    }
+    throw error;
+  }
+}
+
+/** Case-insensitive match on make, model, year and branch for Home search. */
+export function filterVehiclesByQuery(
+  vehicles: Vehicle[],
+  query: string,
+): Vehicle[] {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (terms.length === 0) {
+    return vehicles;
+  }
+  return vehicles.filter((vehicle) => {
+    const haystack = [
+      vehicle.displayName,
+      vehicle.brand,
+      vehicle.model,
+      vehicle.year ? String(vehicle.year) : "",
+      vehicle.locationLabel,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return terms.every((term) => haystack.includes(term));
+  });
 }

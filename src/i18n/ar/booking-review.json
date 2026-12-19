@@ -7,7 +7,7 @@
   "extras": "الإضافات",
   "price-breakdown": "تفاصيل السعر",
   "rental-line": "إيجار السيارة ({{days}} أيام × {{price}} ر.س)",
-  "extras-line": "مزايا إضافية (تأمين + كرسي أطفال)",
+  "extras-line": "الإضافات",
   "tax-line": "ضريبة القيمة المضافة (١٥٪)",
   "subtotal": "المجموع الفرعي",
   "tax": "الضريبة",
@@ -24,8 +24,11 @@
   "payment-mada": "مدى",
   "payment-card": "بطاقة ائتمان",
   "payment-apple": "Apple Pay",
-  "card-mask": "**** ٤٢٤٢",
   "date-range": "{{start}} — {{end}}",
   "location-value": "موقع الاستلام",
-  "no-payment-note": "لا يوجد دفع الآن — يُرسل طلبك لشركة التأجير بانتظار الموافقة."
+  "no-payment-note": "لا يوجد دفع الآن — يُرسل طلبك لشركة التأجير بانتظار الموافقة.",
+  "extras-line-named": "الإضافات ({{names}})",
+  "return-to": "الإرجاع: {{location}}",
+  "quote-loading": "جارٍ احتساب السعر النهائي…",
+  "quote-estimate": "سعر تقديري. تؤكد شركة التأجير المبلغ النهائي."
 }

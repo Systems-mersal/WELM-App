@@ -624,8 +624,8 @@ export function CompleteIdentityScreen({ navigation, route }: Props) {
         firstName: saved.user.firstName || name.trim().split(/\s+/)[0],
         // companyId: ownerId,
         // companyName: companies.find((company) => company.id === ownerId)?.name,
-        companyId: saved.user.companyId,
-        companyName: saved.user.companyName,
+        companyId: saved.user.companyId ?? undefined,
+        companyName: saved.user.companyName ?? undefined,
         avatarUrl: saved.user.avatarUrl ?? undefined,
         email: email.trim(),
         phone: signedInWithPhone

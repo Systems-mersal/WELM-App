@@ -1,27 +1,39 @@
 {
   "title": "الوثائق والرخص",
-  "subtitle": "ارفع مستنداتك للتحقق",
   "driving-license": "رخصة القيادة",
   "id-card": "الهوية الوطنية",
   "passport": "جواز السفر",
-  "upload": "رفع",
   "upload-new": "رفع مستند جديد",
   "update": "تحديث",
-  "uploaded": "تم الرفع",
-  "pending": "قيد المراجعة",
-  "verified": "مقبول وموثق",
   "uploaded-at": "تم الرفع: {{date}}",
   "license-number": "رقم الرخصة: {{number}}",
   "id-number": "رقم الهوية: {{number}}",
   "passport-number": "رقم الجواز: {{number}}",
-  "dates": {
-    "license": "١٢ يناير ٢٠٢٦",
-    "id": "١٠ يناير ٢٠٢٦",
-    "passport": "اليوم ٢:٤٥ م"
+  "status": {
+    "verified": "موثّق",
+    "pending": "قيد المراجعة",
+    "rejected": "مرفوض",
+    "unverified": "مسجّل",
+    "expired": "منتهي",
+    "expiring": "ينتهي قريبًا"
   },
-  "masked-numbers": {
-    "license": "****٢٩٤٨",
-    "id": "****٠٨٤٢",
-    "passport": "****٨٨٢١"
-  }
+  "expires-on": "ينتهي في {{date}}",
+  "expired-on": "انتهى في {{date}}",
+  "expires-in": "ينتهي خلال {{count}} يومًا ({{date}})",
+  "number-missing": "الرقم غير مُدخل",
+  "empty": "لا توجد مستندات مسجّلة بعد. أكمل ملفك لإضافة الهوية ورخصة القيادة.",
+  "complete-profile": "إكمال الملف",
+  "load-error": "تعذّر تحميل مستنداتك.",
+  "choose-type": "أي مستند؟",
+  "source-subtitle": "التقط صورة واضحة للمستند أو اختر صورة من مكتبتك.",
+  "source-camera": "التقاط صورة",
+  "source-library": "اختيار من المكتبة",
+  "camera-denied": "الوصول إلى الكاميرا متوقف. فعّله من الإعدادات أو اختر صورة من مكتبتك.",
+  "library-denied": "يلزم السماح بالوصول إلى الصور لاختيار صورة المستند.",
+  "picker-unavailable": "أداة اختيار الصور غير متاحة على هذا الجهاز.",
+  "upload-success-title": "تم رفع المستند",
+  "upload-success": "ستراجعه شركة التأجير.",
+  "upload-error-title": "تعذّر الرفع",
+  "upload-error": "لم يتم رفع المستند. حاول مرة أخرى.",
+  "upload-unavailable": "رفع المستندات من التطبيق غير متاح حاليًا. أحضر المستند إلى الفرع عند الاستلام."
 }
