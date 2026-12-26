@@ -32,6 +32,8 @@ export type WelmBookingDto = {
   pickupLocation: string | null;
   returnLocation: string | null;
   extras?: { code?: string; name?: string; amount?: number }[];
+  /** The customer asked to rent without a deposit. */
+  withoutDeposit?: boolean;
   quotedDailyRate: number;
   quotedDays: number;
   quotedExtrasTotal: number;
@@ -103,6 +105,11 @@ export async function createWelmBooking(input: {
    * showed; the server prices the booking from its own catalog.
    */
   extras?: { code: string; name?: string; amount?: number }[];
+  /**
+   * The customer chose to rent without a deposit. The Draft contract the
+   * company creates from this request then carries no deposit.
+   */
+  withoutDeposit?: boolean;
 }): Promise<WelmBookingDto> {
   const { data } = await apiClient.post<{ booking: WelmBookingDto }>(
     "/api/welm/bookings",

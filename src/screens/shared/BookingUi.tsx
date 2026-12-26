@@ -20,9 +20,14 @@ export function StickyBottomBar({ children, className = "" }: StickyBottomBarPro
 interface ToggleSwitchProps {
   value: boolean;
   onValueChange: (value: boolean) => void;
+  accessibilityLabel?: string;
 }
 
-export function ToggleSwitch({ value, onValueChange }: ToggleSwitchProps) {
+export function ToggleSwitch({
+  value,
+  onValueChange,
+  accessibilityLabel,
+}: ToggleSwitchProps) {
   const { isRTL } = useRtl();
   // Keep switch thumb motion physically LTR (ON = right), even in RTL layouts.
   const thumbOnEnd = isRTL ? !value : value;
@@ -30,6 +35,7 @@ export function ToggleSwitch({ value, onValueChange }: ToggleSwitchProps) {
   return (
     <Pressable
       accessibilityRole="switch"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: value }}
       onPress={() => onValueChange(!value)}
       className={`h-6 w-11 justify-center rounded-full px-0.5 ${

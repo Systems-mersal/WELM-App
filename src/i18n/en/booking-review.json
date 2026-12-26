@@ -30,5 +30,8 @@
   "extras-line-named": "Extras ({{names}})",
   "return-to": "Return: {{location}}",
   "quote-loading": "Getting the final price…",
-  "quote-estimate": "Estimated price. The rental company confirms the final amount."
+  "quote-estimate": "Estimated price. The rental company confirms the final amount.",
+  "no-deposit-title": "Book without a deposit",
+  "no-deposit-on": "No deposit is taken for this rental.",
+  "no-deposit-off": "The rental company may take a refundable deposit at pickup."
 }

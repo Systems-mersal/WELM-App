@@ -22,7 +22,7 @@ import type { RootStackParamList } from "../../navigation/types";
 import { useBookingDraftStore } from "../../stores/booking-draft-store";
 import { colors } from "../../theme/colors";
 import { BookingStepHeader } from "../shared/BookingStepHeader";
-import { StickyBottomBar } from "../shared/BookingUi";
+import { StickyBottomBar, ToggleSwitch } from "../shared/BookingUi";
 
 type Props = NativeStackScreenProps<RootStackParamList, "BookingReview">;
 
@@ -41,6 +41,7 @@ export function BookingReviewScreen({ navigation, route }: Props) {
   const draft = useBookingDraftStore();
   const setLastBookingId = useBookingDraftStore((s) => s.setLastBookingId);
   const resetDraft = useBookingDraftStore((s) => s.reset);
+  const setWithoutDeposit = useBookingDraftStore((s) => s.setWithoutDeposit);
 
   const {
     data: vehicle,
@@ -135,10 +136,12 @@ export function BookingReviewScreen({ navigation, route }: Props) {
         pickupBranchId: draft.pickupLocation?.branchId ?? null,
         returnBranchId: draft.returnLocation?.branchId ?? null,
         extras: draft.extras,
+        withoutDeposit: draft.withoutDeposit,
       });
       trackEvent("booking_request_submitted", {
         days: booking.quotedDays,
         extras: draft.extras.length,
+        without_deposit: draft.withoutDeposit,
       });
       setLastBookingId(booking.id);
       const vehicleId = route.params.vehicleId;
@@ -277,6 +280,22 @@ export function BookingReviewScreen({ navigation, route }: Props) {
               {t("quote-estimate")}
             </AppText>
           ) : null}
+        </View>
+
+        <View className="mt-4 flex-row items-center rounded-[20px] bg-white px-[18px] py-[18px]">
+          <View className="me-4 flex-1 items-start">
+            <AppText variant="label" className="text-start">
+              {t("no-deposit-title")}
+            </AppText>
+            <AppText variant="caption" muted className="mt-1 text-start">
+              {t(draft.withoutDeposit ? "no-deposit-on" : "no-deposit-off")}
+            </AppText>
+          </View>
+          <ToggleSwitch
+            value={draft.withoutDeposit}
+            onValueChange={setWithoutDeposit}
+            accessibilityLabel={t("no-deposit-title")}
+          />
         </View>
 
         <View className="mt-4 rounded-[20px] border border-border bg-primaryMuted/40 px-4 py-3">

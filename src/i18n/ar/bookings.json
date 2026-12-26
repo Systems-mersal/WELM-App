@@ -47,5 +47,6 @@
   "cancel-error-title": "تعذّر الإلغاء",
   "cancel-error-message": "لم يتم إلغاء الحجز. حاول مرة أخرى.",
   "cancel-unavailable": "الإلغاء من التطبيق غير متاح حاليًا. تواصل مع شركة التأجير لإلغاء هذا الحجز.",
-  "pay-error-title": "فشل الدفع"
+  "pay-error-title": "فشل الدفع",
+  "no-deposit": "بدون عربون"
 }

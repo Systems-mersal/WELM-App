@@ -174,6 +174,11 @@ export const BookingRequestCard = memo(function BookingRequestCard({
               currency: t("common:currency"),
             })}
           </AppText>
+          {booking.withoutDeposit ? (
+            <AppText variant="caption" muted className="mt-1">
+              {t("no-deposit")}
+            </AppText>
+          ) : null}
         </View>
         <View className="rounded-full bg-primaryMuted px-2.5 py-1">
           <AppText variant="caption" className="text-primaryDeep">

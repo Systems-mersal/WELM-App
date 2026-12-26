@@ -7,6 +7,7 @@ import {
   computeExtrasTotal,
   computeInclusiveDays,
   computeLocalQuote,
+  createWelmBooking,
   extraLineAmount,
   fetchWelmBookingQuote,
   fetchWelmVehicleExtras,
@@ -140,5 +141,26 @@ describe("booking state", () => {
     expect(bookingProgress(booking, new Date("2025-12-31T00:00:00.000Z"))).toBe(0);
     expect(bookingProgress(booking, new Date("2026-01-03T00:00:00.000Z"))).toBe(0.5);
     expect(bookingProgress(booking, new Date("2026-02-01T00:00:00.000Z"))).toBe(1);
+  });
+});
+
+describe("booking request", () => {
+  beforeEach(() => mockedPost.mockReset());
+
+  it("sends the customer's no-deposit choice with the request", async () => {
+    mockedPost.mockResolvedValue({
+      data: { booking: { id: "b1", withoutDeposit: true } },
+    });
+    const booking = await createWelmBooking({
+      vehicleId: "v1",
+      startAt: "2027-01-01T07:00:00.000Z",
+      endAt: "2027-01-03T13:00:00.000Z",
+      withoutDeposit: true,
+    });
+    expect(mockedPost).toHaveBeenCalledWith(
+      "/api/welm/bookings",
+      expect.objectContaining({ vehicleId: "v1", withoutDeposit: true }),
+    );
+    expect(booking.withoutDeposit).toBe(true);
   });
 });

@@ -702,6 +702,7 @@ export function CompleteIdentityScreen({ navigation, route }: Props) {
     <View className="flex-1">
       <Screen
         scrollable={false}
+        keyboard
         edges={["bottom"]}
         className="bg-white"
         contentClassName="flex-1"

@@ -1,8 +1,8 @@
 # Tajeer Plus routes the WELM app now calls
 
-The app calls these Bearer routes under `/api/welm/*`. None of them exist on
-Tajeer Plus `main` yet. Until a route is deployed the app degrades as listed
-and shows no invented data. Error bodies follow the existing shape
+The app calls these Bearer routes under `/api/welm/*`. They are on Tajeer
+Plus `dev` but not yet on `main`. Until a route is deployed the app degrades
+as listed and shows no invented data. Error bodies follow the existing shape
 `{ "error": string, "code"?: string }`.
 
 | Route | Request | Response | App behaviour while missing (404) |
@@ -23,6 +23,14 @@ and shows no invented data. Error bodies follow the existing shape
   `returnBranchId`, and each extra as `{ code, name, amount }`. The server
   should price extras from its own catalog by `code` and ignore the client
   `amount` (today it sums the client amounts).
+- `POST /api/welm/bookings` also receives `withoutDeposit: boolean` (the
+  customer's choice on the review step, `false` when the switch is off).
+  Tajeer Plus branch `feat/welm-booking-without-deposit` stores it in
+  `booking_requests.without_deposit` (needs its migration), returns it as
+  `withoutDeposit`, shows it on the staff request page, and copies it to the
+  Draft contract's `tajeer_metadata.without_deposit`. The Draft itself is
+  always created with `deposit: 0` (Phase 1). Until that branch is deployed
+  the server ignores the field and the "No deposit" label does not show.
 - Cancel rule the app mirrors: `pending`, or `approved` with no `contractId`.
   It should send the same single cancel push as the staff cancel.
 

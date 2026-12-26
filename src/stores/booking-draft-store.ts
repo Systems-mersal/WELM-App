@@ -24,6 +24,11 @@ export type BookingDraft = {
   /** Branch the car goes back to; null = same as pickup. */
   returnLocation: BookingDraftLocation | null;
   extras: BookingDraftExtra[];
+  /**
+   * The customer asked to rent without a deposit. The rental company's
+   * Draft contract is then created with no deposit to collect.
+   */
+  withoutDeposit: boolean;
   quotedDays: number;
   quotedDailyRate: number;
   quotedExtrasTotal: number;
@@ -49,6 +54,7 @@ type BookingDraftState = BookingDraft & {
     quotedTotal: number;
   }) => void;
   setExtras: (extras: BookingDraftExtra[]) => void;
+  setWithoutDeposit: (withoutDeposit: boolean) => void;
   setLastBookingId: (id: string | null) => void;
   reset: () => void;
 };
@@ -60,6 +66,7 @@ const initialDraft: BookingDraft = {
   pickupLocation: null,
   returnLocation: null,
   extras: [],
+  withoutDeposit: false,
   quotedDays: 0,
   quotedDailyRate: 0,
   quotedExtrasTotal: 0,
@@ -86,6 +93,7 @@ export const useBookingDraftStore = create<BookingDraftState>((set) => ({
       quotedTotal: quote.quotedTotal,
     }),
   setExtras: (extras) => set({ extras }),
+  setWithoutDeposit: (withoutDeposit) => set({ withoutDeposit }),
   setLastBookingId: (lastBookingId) => set({ lastBookingId }),
   reset: () => set(initialDraft),
 }));
