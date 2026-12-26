@@ -6,14 +6,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "../../components/typography/AppText";
 import { Screen } from "../../components/common/Screen";
-import { useWelmBookings } from "../../features/bookings";
+import { isBookingActive, useWelmBookings } from "../../features/bookings";
 import { colors } from "../../theme/colors";
 import {
   BookingSegmentedControl,
   type BookingTab,
 } from "./components/BookingSegmentedControl";
 import type { MainTabNavigationProp } from "../../navigation/types";
+import { ActiveBookingCard } from "./components/ActiveBookingCard";
 import { BookingRequestCard } from "./components/BookingRequestCard";
+import { PastBookingRow } from "./components/PastBookingRow";
 
 export function BookingsScreen() {
   const { t } = useTranslation(["bookings", "common"]);
@@ -31,6 +33,11 @@ export function BookingsScreen() {
       setPulling(false);
     }
   }, [refetch]);
+
+  const openBooking = useCallback(
+    (bookingId: string) => navigation.navigate("BookingDetail", { bookingId }),
+    [navigation],
+  );
 
   const tabLabels = useMemo(
     () => ({
@@ -56,15 +63,7 @@ export function BookingsScreen() {
     [bookings],
   );
   const activeBookings = useMemo(
-    () =>
-      bookings.filter(
-        (b) =>
-          b.status === "approved" &&
-          b.timeline.some(
-            (step) =>
-              step.key === "vehicle_delivered" && step.status !== "upcoming",
-          ),
-      ),
+    () => bookings.filter(isBookingActive),
     [bookings],
   );
 
@@ -171,15 +170,30 @@ export function BookingsScreen() {
           </View>
         ) : (
           <View className="gap-3">
-            {list.map((booking) => (
-              <BookingRequestCard
-                key={booking.id}
-                booking={booking}
-                onPress={(bookingId) =>
-                  navigation.navigate("BookingDetail", { bookingId })
-                }
-              />
-            ))}
+            {list.map((booking) =>
+              selectedTab === "current" ? (
+                <ActiveBookingCard
+                  key={booking.id}
+                  booking={booking}
+                  onPress={openBooking}
+                />
+              ) : selectedTab === "past" ? (
+                <PastBookingRow
+                  key={booking.id}
+                  booking={booking}
+                  onPress={openBooking}
+                  onRebook={(vehicleId) =>
+                    navigation.navigate("VehicleDetails", { vehicleId })
+                  }
+                />
+              ) : (
+                <BookingRequestCard
+                  key={booking.id}
+                  booking={booking}
+                  onPress={openBooking}
+                />
+              ),
+            )}
           </View>
         )}
       </Screen>

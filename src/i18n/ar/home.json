@@ -1,16 +1,10 @@
 {
   "welcome": "مرحباً بك",
   "greeting": "مرحباً بك",
-  "user-name": "أحمد محمد",
-  "featured": "سيارة متميزة",
   "available-cars": "السيارات المتاحة",
-  "view-all": "عرض الكل",
   "book-now": "احجز الآن",
   "per-day": "/يوم",
-  "search-placeholder": "ابحث عن سيارة أحلامك...",
-  "active-booking": "لديك حجز نشط الآن",
-  "active-booking-detail": "مرسيدس E-Class - تنتهي غداً 4:00 م",
-  "active-booking-cta": "عرض الحجز",
+  "search-placeholder": "ابحث بالماركة أو الموديل أو الفرع",
   "banner-brand": "WELM",
   "banner-tagline": "لتأجير السيارات الفارهة",
   "categories": {
@@ -54,5 +48,14 @@
   "search-nearest-city": "البحث في هذه المدينة",
   "sheet-close": "إغلاق",
   "categories-all": "الكل",
-  "fleet-empty": "لا توجد سيارات متاحة حالياً."
+  "fleet-empty": "لا توجد سيارات متاحة حالياً.",
+  "search-empty": "لا توجد سيارات تطابق «{{query}}» في هذه المنطقة.",
+  "search-clear": "مسح البحث",
+  "user-name": "ضيف",
+  "cities": {
+    "khobar": "الخبر",
+    "dammam": "الدمام",
+    "riyadh": "الرياض",
+    "jeddah": "جدة"
+  }
 }

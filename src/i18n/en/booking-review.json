@@ -7,7 +7,7 @@
   "extras": "Extras",
   "price-breakdown": "Price Breakdown",
   "rental-line": "Car rental ({{days}} days × {{price}} SAR)",
-  "extras-line": "Additional extras (insurance + child seat)",
+  "extras-line": "Additional extras",
   "tax-line": "VAT (15%)",
   "subtotal": "Subtotal",
   "tax": "Tax",
@@ -24,8 +24,14 @@
   "payment-mada": "Mada",
   "payment-card": "Credit Card",
   "payment-apple": "Apple Pay",
-  "card-mask": "**** 4242",
   "date-range": "{{start}} — {{end}}",
   "location-value": "Pickup location",
-  "no-payment-note": "No payment now — your request goes to the rental company for approval."
+  "no-payment-note": "No payment now — your request goes to the rental company for approval.",
+  "extras-line-named": "Extras ({{names}})",
+  "return-to": "Return: {{location}}",
+  "quote-loading": "Getting the final price…",
+  "quote-estimate": "Estimated price. The rental company confirms the final amount.",
+  "no-deposit-title": "Book without a deposit",
+  "no-deposit-on": "No deposit is taken for this rental.",
+  "no-deposit-off": "The rental company may take a refundable deposit at pickup."
 }

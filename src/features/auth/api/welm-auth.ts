@@ -82,13 +82,21 @@ function mapAxiosError(error: unknown): WelmAuthApiError {
     return new WelmAuthApiError(code, message, status, details);
   }
 
+  // No reply at all: the phone is offline or the request timed out. That is
+  // not "API not deployed", and the customer should be told to check their
+  // connection.
+  if (!error.response) {
+    return new WelmAuthApiError(
+      "network",
+      "No internet connection. Check your network and try again.",
+    );
+  }
+
   if (
     status === 404 ||
     status === 501 ||
     status === 502 ||
-    status === 503 ||
-    error.code === "ECONNREFUSED" ||
-    error.code === "ERR_NETWORK"
+    status === 503
   ) {
     return new WelmAuthApiError(
       "undeployed",
@@ -209,7 +217,11 @@ export async function logoutWelmSession(): Promise<void> {
     await apiClient.post(LOGOUT_PATH);
   } catch (error) {
     const mapped = mapAxiosError(error);
-    if (mapped.code === "undeployed" || mapped.code === "unauthorized") {
+    if (
+      mapped.code === "undeployed" ||
+      mapped.code === "network" ||
+      mapped.code === "unauthorized"
+    ) {
       return;
     }
     throw mapped;
@@ -440,6 +452,42 @@ export async function completeWelmPasswordReset(
       throw new WelmAuthApiError("unknown", "Invalid password reset response");
     }
     return data;
+  } catch (error) {
+    throw mapAxiosError(error);
+  }
+}
+
+const PASSWORD_CHANGE_PATH = "/api/welm/auth/password/change";
+const ACCOUNT_PATH = "/api/welm/auth/account";
+
+/**
+ * POST /api/welm/auth/password/change — signed-in password change.
+ * Server codes: `invalid_current_password`, `password_too_short`,
+ * `no_password` (Apple / Google / phone-only account).
+ */
+export async function changeWelmPassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  assertEnabled();
+  try {
+    await apiClient.post(PASSWORD_CHANGE_PATH, {
+      currentPassword,
+      newPassword,
+    });
+  } catch (error) {
+    throw mapAxiosError(error);
+  }
+}
+
+/**
+ * DELETE /api/welm/auth/account — in-app account deletion (App Store 5.1.1(v)).
+ * Server code `active_booking` when a rental is still running.
+ */
+export async function deleteWelmAccount(): Promise<void> {
+  assertEnabled();
+  try {
+    await apiClient.delete(ACCOUNT_PATH);
   } catch (error) {
     throw mapAxiosError(error);
   }

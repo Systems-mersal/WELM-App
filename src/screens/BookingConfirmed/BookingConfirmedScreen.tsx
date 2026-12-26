@@ -6,50 +6,31 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppButton } from "../../components/buttons/AppButton";
-import { useVehicleLabel } from "../../components/common/CategoryChips";
 import { AppIcon } from "../../components/icons/AppIcon";
 import { AppText } from "../../components/typography/AppText";
-import { getVehicleById } from "../../constants/vehicles";
-import { useWelmBooking } from "../../features/bookings";
-import { useWelmVehicle } from "../../features/vehicles";
+import { bookingVehicleName, useWelmBooking } from "../../features/bookings";
+import { useWelmVehicle, vehicleLabel } from "../../features/vehicles";
 import type { RootStackParamList } from "../../navigation/types";
 import { colors } from "../../theme/colors";
 
 type Props = NativeStackScreenProps<RootStackParamList, "BookingConfirmed">;
 
 export function BookingConfirmedScreen({ navigation, route }: Props) {
-  const { t } = useTranslation(["booking-confirmed", "common"]);
+  const { t } = useTranslation(["booking-confirmed", "bookings", "common"]);
   const insets = useSafeAreaInsets();
   const bookingId = route.params?.bookingId;
   const { data: booking } = useWelmBooking(bookingId);
 
-  const mockVehicle = route.params?.vehicleId
-    ? getVehicleById(route.params.vehicleId)
-    : undefined;
-  const { data: apiVehicle } = useWelmVehicle(
-    mockVehicle || !route.params?.vehicleId
-      ? undefined
-      : route.params.vehicleId,
+  // The booking carries its own car; the catalog lookup only covers the
+  // moment before the booking has loaded.
+  const { data: vehicle } = useWelmVehicle(
+    booking?.vehicle ? undefined : route.params?.vehicleId,
   );
-  const vehicle = mockVehicle ?? apiVehicle;
-  const { name: vehicleName } = useVehicleLabel(
-    vehicle ?? {
-      id: route.params?.vehicleId ?? "vehicle",
-      brand: booking?.vehicle?.make ?? "",
-      model: booking?.vehicle?.model ?? "",
-      displayName: booking?.vehicle
-        ? [booking.vehicle.make, booking.vehicle.model].filter(Boolean).join(" ")
-        : undefined,
-      pricePerDay: booking?.quotedDailyRate ?? 0,
-      rating: 0,
-      category: "luxury",
-      image: "",
-      imageSource: { uri: "" },
-      seats: 5,
-      transmission: "automatic",
-      fuelType: "petrol",
-    },
-  );
+  const vehicleName = booking?.vehicle
+    ? bookingVehicleName(booking)
+    : vehicle
+      ? vehicleLabel(vehicle).name
+      : "";
 
   const goToBookings = () => {
     navigation.dispatch(
@@ -88,9 +69,14 @@ export function BookingConfirmedScreen({ navigation, route }: Props) {
   const summaryRows = [
     {
       label: t("booking-id"),
-      value: bookingId ?? booking?.id ?? t("booking-ref"),
+      value: bookingId ?? booking?.id ?? "—",
     },
-    { label: t("status-label"), value: t("status-pending") },
+    {
+      label: t("status-label"),
+      value: booking
+        ? t(`bookings:status.${booking.status}`)
+        : t("status-pending"),
+    },
     { label: t("vehicle-label"), value: vehicleName || "—" },
     {
       label: t("period-label"),
@@ -104,7 +90,7 @@ export function BookingConfirmedScreen({ navigation, route }: Props) {
     },
     {
       label: t("location-label"),
-      value: booking?.pickupLocation || t("location-value"),
+      value: booking?.pickupLocation || "—",
     },
     {
       label: t("total-label"),

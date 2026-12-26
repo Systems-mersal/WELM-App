@@ -33,6 +33,18 @@
     "coming-soon": "Coming soon",
     "country-sa": "Saudi Arabia",
     "sign-in-apple": "Sign in with Apple",
-    "sign-in-google": "Sign in with Google"
+    "sign-in-google": "Sign in with Google",
+    "unfavorite": "Remove from favorites"
+  },
+  "offline": {
+    "message": "No internet connection. Check your network and try again."
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "message": "The app ran into a problem. Try again."
+  },
+  "session-expired": {
+    "title": "Signed out",
+    "message": "Your session expired. Sign in again to continue."
   }
 }

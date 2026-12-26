@@ -1,12 +1,34 @@
 import { create } from "zustand";
 
+/** One chosen extra, as the server catalog described it. */
+export type BookingDraftExtra = {
+  code: string;
+  name: string;
+  /** Line total before VAT for the selected days. */
+  amount: number;
+};
+
+export type BookingDraftLocation = {
+  /** Tajeer Plus branch id. */
+  branchId: string | null;
+  /** Branch name shown to the customer. */
+  label: string;
+};
+
 export type BookingDraft = {
   vehicleId: string | null;
   startDate: string | null;
   endDate: string | null;
-  pickupLocation: string | null;
-  returnLocation: string | null;
-  extras: string[];
+  /** Branch the car is collected from (the car's own branch). */
+  pickupLocation: BookingDraftLocation | null;
+  /** Branch the car goes back to; null = same as pickup. */
+  returnLocation: BookingDraftLocation | null;
+  extras: BookingDraftExtra[];
+  /**
+   * The customer asked to rent without a deposit. The rental company's
+   * Draft contract is then created with no deposit to collect.
+   */
+  withoutDeposit: boolean;
   quotedDays: number;
   quotedDailyRate: number;
   quotedExtrasTotal: number;
@@ -20,8 +42,8 @@ type BookingDraftState = BookingDraft & {
   setVehicleId: (vehicleId: string) => void;
   setDates: (startDate: string, endDate: string) => void;
   setLocations: (
-    pickupLocation: string | null,
-    returnLocation: string | null,
+    pickupLocation: BookingDraftLocation | null,
+    returnLocation: BookingDraftLocation | null,
   ) => void;
   setQuote: (quote: {
     quotedDays: number;
@@ -31,7 +53,8 @@ type BookingDraftState = BookingDraft & {
     quotedVat: number;
     quotedTotal: number;
   }) => void;
-  setExtras: (extras: string[]) => void;
+  setExtras: (extras: BookingDraftExtra[]) => void;
+  setWithoutDeposit: (withoutDeposit: boolean) => void;
   setLastBookingId: (id: string | null) => void;
   reset: () => void;
 };
@@ -43,6 +66,7 @@ const initialDraft: BookingDraft = {
   pickupLocation: null,
   returnLocation: null,
   extras: [],
+  withoutDeposit: false,
   quotedDays: 0,
   quotedDailyRate: 0,
   quotedExtrasTotal: 0,
@@ -69,6 +93,7 @@ export const useBookingDraftStore = create<BookingDraftState>((set) => ({
       quotedTotal: quote.quotedTotal,
     }),
   setExtras: (extras) => set({ extras }),
+  setWithoutDeposit: (withoutDeposit) => set({ withoutDeposit }),
   setLastBookingId: (lastBookingId) => set({ lastBookingId }),
   reset: () => set(initialDraft),
 }));

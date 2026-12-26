@@ -1,9 +1,7 @@
 {
   "title": "Profile",
-  "user-name": "Ahmed Mohammed",
-  "user-email": "ahmed@welm.sa",
+  "user-name": "WELM customer",
   "account-settings": "Account Settings",
-  "golden": "Gold Membership",
   "total-bookings": "Total Bookings",
   "favorite-cars": "Favorite Cars",
   "logout": "Log Out",
@@ -11,7 +9,7 @@
   "logout-message": "You will need to sign in again to continue.",
   "logout-confirm": "Log Out",
   "copyright": "WELM Luxury Car Rental © 2026",
-  "version": "v1.0.24 Premium",
+  "version": "Version {{version}}",
   "rows": {
     "personal-info": "Personal Information",
     "payment-methods": "Payment Methods",
@@ -22,7 +20,9 @@
     "language-en": "English",
     "support": "Support & Help",
     "terms": "Terms & Conditions",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "favorites": "Favorite Cars",
+    "change-password": "Change Password"
   },
   "edit": {
     "title": "Personal Information",
@@ -53,5 +53,37 @@
     "success-title": "Payment successful",
     "success-message": "Added {{amount}} {{currency}} to your account.",
     "error-title": "Payment failed"
+  },
+  "delete-account": {
+    "button": "Delete account",
+    "title": "Delete your account?",
+    "message": "Your WELM account and sign-in will be permanently deleted. Booking and contract records the rental company must keep by law are not removed. This cannot be undone.",
+    "confirm": "Delete account",
+    "done-title": "Account deleted",
+    "done": "Your WELM account was deleted.",
+    "error-title": "Could not delete account",
+    "error": "Your account was not deleted. Try again.",
+    "unavailable": "Deleting your account from the app is not available yet. Contact support to delete it.",
+    "active-booking": "You have an active booking. Finish or cancel it before deleting your account."
+  },
+  "change-password": {
+    "title": "Change Password",
+    "subtitle": "Enter your current password, then choose a new one.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "save": "Update password",
+    "too-short": "Use at least {{min}} characters.",
+    "same": "Choose a password different from the current one.",
+    "mismatch": "The two passwords do not match.",
+    "current-required": "Enter your current password.",
+    "current-wrong": "The current password is not correct.",
+    "no-password": "This account signs in without a password.",
+    "unavailable": "Changing your password here is not available yet. Use “Forgot password” on the sign-in screen.",
+    "failed": "Your password was not changed. Try again.",
+    "success-title": "Password updated",
+    "success": "Use your new password the next time you sign in.",
+    "show": "Show passwords",
+    "hide": "Hide passwords"
   }
 }

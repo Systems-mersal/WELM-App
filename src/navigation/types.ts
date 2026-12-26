@@ -43,6 +43,8 @@ export type RootStackParamList = {
   BookingDetail: { bookingId: string };
   Notifications: undefined;
   Documents: undefined;
+  Favorites: undefined;
+  ChangePassword: undefined;
   LocationRationale: undefined;
   LocationRadius: undefined;
 };

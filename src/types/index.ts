@@ -9,8 +9,6 @@ export type VehicleCategory =
 
 export interface Vehicle {
   id: string;
-  /** i18n key for mock cars; API cars use displayName instead. */
-  nameKey?: string;
   displayName?: string;
   brand: string;
   model: string;
@@ -18,31 +16,19 @@ export interface Vehicle {
   pricePerDay: number;
   rating: number;
   category: VehicleCategory;
-  image: string;
-  /** Main photo, shown on list cards. */
+  /** Main photo, shown on list cards. Brand mark when the car has no photo. */
   imageSource: ImageSourcePropType;
+  /** false when `imageSource` is the placeholder mark. */
+  hasPhoto: boolean;
   /** All photos in display order (first = main), shown in the details gallery. */
   gallery?: ImageSourcePropType[];
-  locationKey?: string;
-  /** Branch / city label from Tajeer Plus (API cars). */
+  /** Tajeer Plus branch the car is picked up from. */
+  branchId?: string;
+  /** Branch / city label from Tajeer Plus. */
   locationLabel?: string;
   latitude?: number;
   longitude?: number;
   seats: number;
   transmission: "automatic" | "manual";
   fuelType: string;
-  instantBook?: boolean;
-  featured?: boolean;
-  favorite?: boolean;
-}
-
-export interface Booking {
-  id: string;
-  vehicleId: string;
-  startDate: string;
-  endDate: string;
-  status: "active" | "upcoming" | "past";
-  totalPrice: number;
-  progress?: number;
-  imageSource?: ImageSourcePropType;
 }

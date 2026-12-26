@@ -1,6 +1,7 @@
 export {
   useBookingDraftStore,
   type BookingDraft,
+  type BookingDraftExtra,
 } from "../../stores/booking-draft-store";
 export {
   computeInclusiveDays,
@@ -10,6 +11,15 @@ export {
   confirmWelmBookingPayment,
   skipWelmBookingPayment,
   bookingNeedsPayment,
+  bookingProgress,
+  bookingVehicleName,
+  cancelWelmBooking,
+  canCancelBooking,
+  computeExtrasTotal,
+  extraLineAmount,
+  fetchWelmBookingQuote,
+  fetchWelmVehicleExtras,
+  isBookingActive,
   quotedTotalToCents,
   fetchWelmBooking,
   fetchWelmBookings,
@@ -17,10 +27,14 @@ export {
   toStartOfDayIso,
   VAT_RATE,
   type WelmBookingDto,
+  type WelmBookingQuote,
+  type WelmExtraDto,
   type WelmBookingTimelineStep,
 } from "./api/welm-bookings";
 export {
   useWelmBooking,
+  useWelmBookingQuote,
+  useWelmVehicleExtras,
   useWelmBookings,
   WELM_BOOKINGS_QUERY_KEY,
 } from "./hooks/use-welm-bookings";

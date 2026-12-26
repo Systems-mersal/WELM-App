@@ -6,6 +6,7 @@ import {
   useAuthStore,
   type AuthUser,
 } from "../stores/auth-store";
+import { useNetworkStore } from "../stores/network-store";
 import { getApiBaseUrl } from "./api-base-url";
 
 function isWelmAuthRoute(url: string | undefined): boolean {
@@ -67,6 +68,16 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+let sessionExpiredHandler: (() => void) | null = null;
+
+/**
+ * Called once after a refresh fails and the local session is cleared, so the
+ * UI can return to Login. Not called on a normal sign-out.
+ */
+export function setSessionExpiredHandler(handler: (() => void) | null): void {
+  sessionExpiredHandler = handler;
+}
+
 let refreshInFlight: Promise<boolean> | null = null;
 let droppingSession = false;
 
@@ -86,6 +97,7 @@ async function dropSessionAfterFailedRefresh(): Promise<void> {
   } finally {
     useAuthStore.getState().clearSession();
     droppingSession = false;
+    sessionExpiredHandler?.();
   }
 }
 
@@ -137,6 +149,7 @@ function welmHttpOutcome(url: string | undefined, data: unknown): string {
 
 apiClient.interceptors.response.use(
   (response) => {
+    useNetworkStore.getState().setOffline(false);
     if (__DEV__) {
       console.log(
         `[welm/http] ← ${response.status} ${response.config.url ?? ""}${welmHttpOutcome(response.config.url, response.data)}`,
@@ -152,6 +165,14 @@ apiClient.interceptors.response.use(
         errBody?.error ?? error.message,
       );
     }
+    // A reply of any status means Tajeer Plus was reached. No reply (and not
+    // a request we cancelled ourselves) means the phone is offline.
+    if (error.response) {
+      useNetworkStore.getState().setOffline(false);
+    } else if (!axios.isCancel(error)) {
+      useNetworkStore.getState().setOffline(true);
+    }
+
     const status = error.response?.status;
     const config = error.config as
       | (InternalAxiosRequestConfig & { _welmRetry?: boolean })

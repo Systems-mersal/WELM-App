@@ -5,7 +5,9 @@ import { BookingDetailScreen } from "../screens/BookingDetail/BookingDetailScree
 import { BookingDatesScreen } from "../screens/BookingDates/BookingDatesScreen";
 import { BookingExtrasScreen } from "../screens/BookingExtras/BookingExtrasScreen";
 import { BookingReviewScreen } from "../screens/BookingReview/BookingReviewScreen";
+import { ChangePasswordScreen } from "../screens/ChangePassword/ChangePasswordScreen";
 import { CreateAccountScreen } from "../screens/CreateAccount/CreateAccountScreen";
+import { FavoritesScreen } from "../screens/Favorites/FavoritesScreen";
 import { ForgotPasswordScreen } from "../screens/ForgotPassword/ForgotPasswordScreen";
 import { AccountExistsScreen } from "../screens/AccountExists/AccountExistsScreen";
 import { DocumentsScreen } from "../screens/Documents/DocumentsScreen";
@@ -54,6 +56,8 @@ export function RootNavigator() {
       <Stack.Screen name="BookingDetail" component={BookingDetailScreen} />
       <Stack.Screen name="Notifications" component={NotificationsScreen} />
       <Stack.Screen name="Documents" component={DocumentsScreen} />
+      <Stack.Screen name="Favorites" component={FavoritesScreen} />
+      <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
       <Stack.Screen
         name="LocationRationale"
         component={LocationRationaleScreen}

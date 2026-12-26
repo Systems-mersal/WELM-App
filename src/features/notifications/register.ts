@@ -44,8 +44,8 @@ function easProjectId(): string | null {
     | { eas?: { projectId?: string } }
     | undefined;
   const id = (
-    process.env.EXPO_PUBLIC_EAS_PROJECT_ID ??
     extra?.eas?.projectId ??
+    process.env.EXPO_PUBLIC_EAS_PROJECT_ID ??
     ""
   ).trim();
   if (

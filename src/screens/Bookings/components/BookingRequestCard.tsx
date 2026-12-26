@@ -4,8 +4,12 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { AppText } from "../../../components/typography/AppText";
+import { apiErrorMessage, isEndpointMissing } from "../../../lib/api-error";
 import {
   bookingNeedsPayment,
+  bookingVehicleName,
+  cancelWelmBooking,
+  canCancelBooking,
   confirmWelmBookingPayment,
   skipWelmBookingPayment,
   quotedTotalToCents,
@@ -23,14 +27,47 @@ export const BookingRequestCard = memo(function BookingRequestCard({
   booking: WelmBookingDto;
   onPress?: (bookingId: string) => void;
 }) {
-  const { t } = useTranslation(["bookings", "common", "payments"]);
+  const { t } = useTranslation(["bookings", "common"]);
   const queryClient = useQueryClient();
   const [paying, setPaying] = useState(false);
   const needsPay = bookingNeedsPayment(booking);
 
-  const vehicleName = booking.vehicle
-    ? [booking.vehicle.make, booking.vehicle.model].filter(Boolean).join(" ")
-    : booking.vehicleId;
+  const [cancelling, setCancelling] = useState(false);
+  const canCancel = canCancelBooking(booking);
+
+  const vehicleName = bookingVehicleName(booking);
+
+  const performCancel = useCallback(async () => {
+    setCancelling(true);
+    try {
+      await cancelWelmBooking(booking.id);
+      await queryClient.invalidateQueries({ queryKey: WELM_BOOKINGS_QUERY_KEY });
+      Alert.alert(t("cancel-success-title"), t("cancel-success-message"));
+    } catch (error) {
+      Alert.alert(
+        t("cancel-error-title"),
+        isEndpointMissing(error)
+          ? t("cancel-unavailable")
+          : (apiErrorMessage(error) ?? t("cancel-error-message")),
+      );
+    } finally {
+      setCancelling(false);
+    }
+  }, [booking.id, queryClient, t]);
+
+  const onCancel = useCallback(() => {
+    if (cancelling) return;
+    Alert.alert(t("cancel-confirm-title"), t("cancel-confirm-message"), [
+      { text: t("cancel-keep"), style: "cancel" },
+      {
+        text: t("cancel-confirm"),
+        style: "destructive",
+        onPress: () => {
+          void performCancel();
+        },
+      },
+    ]);
+  }, [cancelling, performCancel, t]);
 
   const onPay = useCallback(async () => {
     if (paying) return;
@@ -59,7 +96,7 @@ export const BookingRequestCard = memo(function BookingRequestCard({
       }
       if (result.status !== "success") {
         Alert.alert(
-          t("payments:error-title", { defaultValue: "Payment failed" }),
+          t("pay-error-title"),
           result.error.message,
         );
         return;
@@ -82,7 +119,7 @@ export const BookingRequestCard = memo(function BookingRequestCard({
       );
     } catch (error) {
       Alert.alert(
-        t("payments:error-title", { defaultValue: "Payment failed" }),
+        t("pay-error-title"),
         error instanceof Error ? error.message : t("common:error"),
       );
     } finally {
@@ -105,7 +142,7 @@ export const BookingRequestCard = memo(function BookingRequestCard({
       );
     } catch (error) {
       Alert.alert(
-        t("payments:error-title", { defaultValue: "Payment failed" }),
+        t("pay-error-title"),
         error instanceof Error ? error.message : t("common:error"),
       );
     } finally {
@@ -137,6 +174,11 @@ export const BookingRequestCard = memo(function BookingRequestCard({
               currency: t("common:currency"),
             })}
           </AppText>
+          {booking.withoutDeposit ? (
+            <AppText variant="caption" muted className="mt-1">
+              {t("no-deposit")}
+            </AppText>
+          ) : null}
         </View>
         <View className="rounded-full bg-primaryMuted px-2.5 py-1">
           <AppText variant="caption" className="text-primaryDeep">
@@ -164,6 +206,23 @@ export const BookingRequestCard = memo(function BookingRequestCard({
               </AppText>
             </Pressable>
           ) : null}
+        </View>
+      ) : null}
+      {canCancel ? (
+        <View className="mt-3" onStartShouldSetResponder={() => true}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("cancel-booking")}
+            disabled={cancelling}
+            onPress={onCancel}
+            className={`h-11 items-center justify-center rounded-xl border border-danger ${
+              cancelling ? "opacity-50" : "active:opacity-70"
+            }`}
+          >
+            <AppText variant="caption" className="text-danger">
+              {cancelling ? t("cancelling") : t("cancel-booking")}
+            </AppText>
+          </Pressable>
         </View>
       ) : null}
     </Pressable>

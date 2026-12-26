@@ -16,7 +16,7 @@ export function CoverageEmptyState({
   onChangeLocation,
   onSearchNearestCity,
 }: Props) {
-  const { t } = useTranslation(["home", "vehicles"]);
+  const { t } = useTranslation("home");
 
   return (
     <View className="rounded-2xl border border-border bg-white p-5">
@@ -28,7 +28,7 @@ export function CoverageEmptyState({
       </AppText>
       <AppText variant="body" className="mt-3 text-start text-text">
         {t("home:nearest-city", {
-          city: t(`vehicles:locations.${nearestCityKey}`),
+          city: t(`cities.${nearestCityKey}`),
         })}
       </AppText>
       <Pressable
