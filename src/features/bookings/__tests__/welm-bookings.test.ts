@@ -163,4 +163,23 @@ describe("booking request", () => {
     );
     expect(booking.withoutDeposit).toBe(true);
   });
+
+  it("sends the delivery point the customer picked", async () => {
+    mockedPost.mockResolvedValue({ data: { booking: { id: "b2" } } });
+    const deliveryLocation = {
+      latitude: 24.71,
+      longitude: 46.67,
+      address: "Olaya St, Riyadh",
+    };
+    await createWelmBooking({
+      vehicleId: "v1",
+      startAt: "2027-01-01T07:00:00.000Z",
+      endAt: "2027-01-03T13:00:00.000Z",
+      deliveryLocation,
+    });
+    expect(mockedPost).toHaveBeenCalledWith(
+      "/api/welm/bookings",
+      expect.objectContaining({ deliveryLocation }),
+    );
+  });
 });

@@ -13,6 +13,12 @@ export type WelmBookingTimelineStep = {
   status: "done" | "current" | "upcoming";
 };
 
+export type WelmDeliveryLocation = {
+  latitude: number;
+  longitude: number;
+  address?: string | null;
+};
+
 export type WelmBookingDto = {
   id: string;
   status: "pending" | "approved" | "rejected" | "cancelled";
@@ -34,6 +40,8 @@ export type WelmBookingDto = {
   extras?: { code?: string; name?: string; amount?: number }[];
   /** The customer asked to rent without a deposit. */
   withoutDeposit?: boolean;
+  /** Set when the company delivers the car instead of a branch pickup. */
+  deliveryLocation?: WelmDeliveryLocation | null;
   quotedDailyRate: number;
   quotedDays: number;
   quotedExtrasTotal: number;
@@ -110,6 +118,11 @@ export async function createWelmBooking(input: {
    * company creates from this request then carries no deposit.
    */
   withoutDeposit?: boolean;
+  /**
+   * Deliver the car here instead of a branch pickup. Tajeer Plus rejects it
+   * with 400 `delivery_outside_area` / `delivery_not_available`.
+   */
+  deliveryLocation?: WelmDeliveryLocation | null;
 }): Promise<WelmBookingDto> {
   const { data } = await apiClient.post<{ booking: WelmBookingDto }>(
     "/api/welm/bookings",

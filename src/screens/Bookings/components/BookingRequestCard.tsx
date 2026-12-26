@@ -179,6 +179,13 @@ export const BookingRequestCard = memo(function BookingRequestCard({
               {t("no-deposit")}
             </AppText>
           ) : null}
+          {booking.deliveryLocation ? (
+            <AppText variant="caption" muted numberOfLines={1} className="mt-1">
+              {booking.deliveryLocation.address
+                ? t("delivery-to", { location: booking.deliveryLocation.address })
+                : t("delivery")}
+            </AppText>
+          ) : null}
         </View>
         <View className="rounded-full bg-primaryMuted px-2.5 py-1">
           <AppText variant="caption" className="text-primaryDeep">

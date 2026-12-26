@@ -39,5 +39,16 @@
     "11": "ديسمبر"
   },
   "choose-return-location": "اختر فرع الإرجاع",
-  "pickup-location-unknown": "الفرع غير محدد"
+  "pickup-location-unknown": "الفرع غير محدد",
+  "delivery-toggle": "توصيل السيارة إلي",
+  "delivery-toggle-hint": "داخل المنطقة التي يوصّل إليها هذا الفرع فقط.",
+  "delivery-location": "موقع التوصيل",
+  "choose-delivery-location": "اختر مكان توصيل السيارة",
+  "delivery-pinned": "نقطة على الخريطة",
+  "delivery-title": "موقع التوصيل",
+  "delivery-hint": "حرّك الخريطة ليكون الدبوس في مكان توصيل السيارة.",
+  "delivery-outside": "هذا الفرع لا يوصّل إلى هنا. حرّك الدبوس داخل المنطقة المظللة.",
+  "delivery-unavailable": "هذا الفرع لا يقدّم خدمة التوصيل.",
+  "delivery-my-location": "انتقل إلى موقعي",
+  "delivery-confirm": "التوصيل هنا"
 }

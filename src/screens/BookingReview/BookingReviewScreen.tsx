@@ -137,11 +137,13 @@ export function BookingReviewScreen({ navigation, route }: Props) {
         returnBranchId: draft.returnLocation?.branchId ?? null,
         extras: draft.extras,
         withoutDeposit: draft.withoutDeposit,
+        deliveryLocation: draft.deliveryLocation,
       });
       trackEvent("booking_request_submitted", {
         days: booking.quotedDays,
         extras: draft.extras.length,
         without_deposit: draft.withoutDeposit,
+        delivery: Boolean(draft.deliveryLocation),
       });
       setLastBookingId(booking.id);
       const vehicleId = route.params.vehicleId;
@@ -152,7 +154,18 @@ export function BookingReviewScreen({ navigation, route }: Props) {
       });
     } catch (error) {
       const message = apiErrorMessage(error) ?? "";
-      if (apiErrorCode(error) === "max_days_exceeded") {
+      const code = apiErrorCode(error);
+      if (code === "delivery_outside_area" || code === "delivery_not_available") {
+        // The branch changed its area since the point was picked.
+        Alert.alert(
+          t("common:error"),
+          t(
+            code === "delivery_outside_area"
+              ? "delivery-outside"
+              : "delivery-unavailable",
+          ),
+        );
+      } else if (code === "max_days_exceeded") {
         Alert.alert(
           t("common:error"),
           t("booking-dates:max-days", { max: WELM_MAX_RENTAL_DAYS }),
@@ -225,6 +238,16 @@ export function BookingReviewScreen({ navigation, route }: Props) {
                 {draft.pickupLocation?.label || t("location-value")}
               </AppText>
             </View>
+            {draft.deliveryLocation ? (
+              <View className="mt-1 flex-row items-center gap-1">
+                <AppIcon name="map-pin" size={12} color={colors.primary} />
+                <AppText variant="caption" muted numberOfLines={2} className="flex-1 text-start">
+                  {t("deliver-to", {
+                    location: draft.deliveryLocation.address || t("delivery-pinned"),
+                  })}
+                </AppText>
+              </View>
+            ) : null}
             {draft.returnLocation ? (
               <View className="mt-1 flex-row items-center gap-1">
                 <AppIcon name="map-pin" size={12} color={colors.textMuted} />

@@ -29,7 +29,6 @@ export function HomeScreen() {
   const locationRequesting = useLocationStore((state) => state.requesting);
   const latitude = useLocationStore((state) => state.latitude);
   const longitude = useLocationStore((state) => state.longitude);
-  const radiusKm = useLocationStore((state) => state.radiusKm);
   const cityKey = useLocationStore((state) => state.cityKey);
   const selectCity = useLocationStore((state) => state.selectCity);
   const enableLocation = useLocationStore((state) => state.enableLocation);
@@ -123,7 +122,6 @@ export function HomeScreen() {
           <NearbyMap
             latitude={latitude}
             longitude={longitude}
-            radiusKm={radiusKm}
             height={mapHeight}
             vehicles={vehicles}
             focusNonce={focusNonce}

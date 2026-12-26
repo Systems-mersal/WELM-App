@@ -48,5 +48,7 @@
   "cancel-error-message": "Your booking was not cancelled. Try again.",
   "cancel-unavailable": "Cancelling from the app is not available yet. Contact the rental company to cancel this booking.",
   "pay-error-title": "Payment failed",
-  "no-deposit": "No deposit"
+  "no-deposit": "No deposit",
+  "delivery": "Delivery",
+  "delivery-to": "Delivery: {{location}}"
 }

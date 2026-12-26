@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { BookingConfirmedScreen } from "../screens/BookingConfirmed/BookingConfirmedScreen";
 import { BookingDetailScreen } from "../screens/BookingDetail/BookingDetailScreen";
 import { BookingDatesScreen } from "../screens/BookingDates/BookingDatesScreen";
+import { BookingDeliveryScreen } from "../screens/BookingDelivery/BookingDeliveryScreen";
 import { BookingExtrasScreen } from "../screens/BookingExtras/BookingExtrasScreen";
 import { BookingReviewScreen } from "../screens/BookingReview/BookingReviewScreen";
 import { ChangePasswordScreen } from "../screens/ChangePassword/ChangePasswordScreen";
@@ -50,6 +51,7 @@ export function RootNavigator() {
       <Stack.Screen name="MainTabs" component={MainTabNavigator} />
       <Stack.Screen name="VehicleDetails" component={VehicleDetailsScreen} />
       <Stack.Screen name="BookingDates" component={BookingDatesScreen} />
+      <Stack.Screen name="BookingDelivery" component={BookingDeliveryScreen} />
       <Stack.Screen name="BookingExtras" component={BookingExtrasScreen} />
       <Stack.Screen name="BookingReview" component={BookingReviewScreen} />
       <Stack.Screen name="BookingConfirmed" component={BookingConfirmedScreen} />

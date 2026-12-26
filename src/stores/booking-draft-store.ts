@@ -15,6 +15,14 @@ export type BookingDraftLocation = {
   label: string;
 };
 
+/** Where the company brings the car, picked on the map. */
+export type BookingDraftDelivery = {
+  latitude: number;
+  longitude: number;
+  /** Readable address from the phone's geocoder, when it found one. */
+  address: string | null;
+};
+
 export type BookingDraft = {
   vehicleId: string | null;
   startDate: string | null;
@@ -23,6 +31,11 @@ export type BookingDraft = {
   pickupLocation: BookingDraftLocation | null;
   /** Branch the car goes back to; null = same as pickup. */
   returnLocation: BookingDraftLocation | null;
+  /**
+   * Set when the customer asked for delivery instead of collecting the car
+   * at the branch. Must be inside the branch's delivery area.
+   */
+  deliveryLocation: BookingDraftDelivery | null;
   extras: BookingDraftExtra[];
   /**
    * The customer asked to rent without a deposit. The rental company's
@@ -45,6 +58,7 @@ type BookingDraftState = BookingDraft & {
     pickupLocation: BookingDraftLocation | null,
     returnLocation: BookingDraftLocation | null,
   ) => void;
+  setDeliveryLocation: (deliveryLocation: BookingDraftDelivery | null) => void;
   setQuote: (quote: {
     quotedDays: number;
     quotedDailyRate: number;
@@ -65,6 +79,7 @@ const initialDraft: BookingDraft = {
   endDate: null,
   pickupLocation: null,
   returnLocation: null,
+  deliveryLocation: null,
   extras: [],
   withoutDeposit: false,
   quotedDays: 0,
@@ -83,6 +98,7 @@ export const useBookingDraftStore = create<BookingDraftState>((set) => ({
   setDates: (startDate, endDate) => set({ startDate, endDate }),
   setLocations: (pickupLocation, returnLocation) =>
     set({ pickupLocation, returnLocation }),
+  setDeliveryLocation: (deliveryLocation) => set({ deliveryLocation }),
   setQuote: (quote) =>
     set({
       quotedDays: quote.quotedDays,

@@ -3,6 +3,10 @@ import type { ImageSourcePropType } from "react-native";
 import placeholderMark from "../../../assets/brand/welm-mark.png";
 import { apiClient } from "../../../lib/api-client";
 import { isEndpointMissing } from "../../../lib/api-error";
+import {
+  parseDeliveryArea,
+  type DeliveryArea,
+} from "../../../lib/delivery-area";
 import type { Vehicle, VehicleCategory } from "../../../types";
 
 export type WelmVehicleDto = {
@@ -22,6 +26,8 @@ export type WelmVehicleDto = {
     city: string | null;
     latitude?: number | null;
     longitude?: number | null;
+    /** Radius in km this branch serves, set in Tajeer Plus. */
+    radiusKm?: number | null;
   };
   status: string;
 };
@@ -87,6 +93,10 @@ export function mapWelmVehicleDto(dto: WelmVehicleDto): Vehicle {
     locationLabel: branchLabel,
     latitude: dto.branch.latitude ?? undefined,
     longitude: dto.branch.longitude ?? undefined,
+    branchRadiusKm:
+      typeof dto.branch.radiusKm === "number" && dto.branch.radiusKm > 0
+        ? dto.branch.radiusKm
+        : undefined,
     seats: 5,
     transmission: "automatic",
     fuelType: "petrol",
@@ -99,8 +109,9 @@ export async function fetchWelmVehicles(options?: {
   search?: string;
   latitude?: number;
   longitude?: number;
-  radiusKm?: number;
 }): Promise<WelmVehiclesResponse> {
+  // Each branch has its own fixed radius in Tajeer Plus. The server applies
+  // it, so the app sends only where the customer is.
   const { data } = await apiClient.get<WelmVehiclesResponse>("/api/welm/vehicles", {
     params: {
       page: options?.page ?? 1,
@@ -108,7 +119,6 @@ export async function fetchWelmVehicles(options?: {
       search: options?.search || undefined,
       latitude: options?.latitude,
       longitude: options?.longitude,
-      radiusKm: options?.radiusKm,
     },
   });
   return data;
@@ -151,6 +161,27 @@ export async function fetchWelmVehicleBranches(
   } catch (error) {
     if (isEndpointMissing(error)) {
       return [];
+    }
+    throw error;
+  }
+}
+
+/**
+ * GET /api/welm/vehicles/:id/delivery-area — the area the car's branch
+ * delivers to, drawn in Tajeer Plus. Null when the branch does not deliver,
+ * or when the server does not serve this route yet.
+ */
+export async function fetchWelmDeliveryArea(
+  vehicleId: string,
+): Promise<DeliveryArea | null> {
+  try {
+    const { data } = await apiClient.get<{ deliveryArea?: unknown }>(
+      `/api/welm/vehicles/${vehicleId}/delivery-area`,
+    );
+    return parseDeliveryArea(data?.deliveryArea);
+  } catch (error) {
+    if (isEndpointMissing(error)) {
+      return null;
     }
     throw error;
   }

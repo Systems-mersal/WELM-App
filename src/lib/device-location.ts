@@ -94,3 +94,28 @@ export async function searchPlaces(query: string): Promise<PlaceSearchResult[]> 
     }),
   );
 }
+
+/**
+ * Readable address for a point, or null when the OS geocoder has none.
+ * One call per confirmed point — the geocoder rate-limits frequent requests.
+ */
+export async function describePlace(
+  latitude: number,
+  longitude: number,
+): Promise<string | null> {
+  try {
+    const [address] = await Location.reverseGeocodeAsync({ latitude, longitude });
+    if (!address) {
+      return null;
+    }
+    const label = joinParts([
+      address.name,
+      address.street,
+      address.district,
+      address.city,
+    ]);
+    return label || null;
+  } catch {
+    return null;
+  }
+}

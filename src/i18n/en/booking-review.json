@@ -33,5 +33,9 @@
   "quote-estimate": "Estimated price. The rental company confirms the final amount.",
   "no-deposit-title": "Book without a deposit",
   "no-deposit-on": "No deposit is taken for this rental.",
-  "no-deposit-off": "The rental company may take a refundable deposit at pickup."
+  "no-deposit-off": "The rental company may take a refundable deposit at pickup.",
+  "deliver-to": "Delivery: {{location}}",
+  "delivery-pinned": "Point on the map",
+  "delivery-outside": "The branch no longer delivers to this point. Go back and choose another delivery location.",
+  "delivery-unavailable": "This branch no longer offers delivery. Go back and choose pickup at the branch."
 }

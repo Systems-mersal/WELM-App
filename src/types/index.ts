@@ -28,6 +28,11 @@ export interface Vehicle {
   locationLabel?: string;
   latitude?: number;
   longitude?: number;
+  /**
+   * Distance in km the car's branch serves. Set per branch in Tajeer Plus;
+   * the server already drops cars whose branch does not reach the customer.
+   */
+  branchRadiusKm?: number;
   seats: number;
   transmission: "automatic" | "manual";
   fuelType: string;

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
@@ -13,7 +13,11 @@ import {
   WELM_MAX_RENTAL_DAYS,
 } from "../../features/bookings";
 import { SelectSheet } from "../../components/sheets/SelectSheet";
-import { useWelmVehicle, useWelmVehicleBranches } from "../../features/vehicles";
+import {
+  useWelmDeliveryArea,
+  useWelmVehicle,
+  useWelmVehicleBranches,
+} from "../../features/vehicles";
 import { useRtl } from "../../hooks/useRtl";
 import type { RootStackParamList } from "../../navigation/types";
 import { useBookingDraftStore } from "../../stores/booking-draft-store";
@@ -67,6 +71,21 @@ export function BookingDatesScreen({ navigation, route }: Props) {
     refetch: refetchVehicle,
   } = useWelmVehicle(route.params.vehicleId);
   const { data: branches } = useWelmVehicleBranches(route.params.vehicleId);
+  // Delivery is offered only when the car's branch drew a delivery area.
+  const { data: deliveryArea } = useWelmDeliveryArea(route.params.vehicleId);
+  const canDeliver = Boolean(deliveryArea);
+  const [wantsDelivery, setWantsDelivery] = useState(false);
+  const deliveryLocation = useBookingDraftStore(
+    (state) => state.deliveryLocation,
+  );
+  const setDeliveryLocation = useBookingDraftStore(
+    (state) => state.setDeliveryLocation,
+  );
+
+  // A new booking starts without a delivery point from an earlier car.
+  useEffect(() => {
+    setDeliveryLocation(null);
+  }, [route.params.vehicleId, setDeliveryLocation]);
   const dailyRate = vehicle?.pricePerDay ?? 0;
 
   // Return choices are the company's other branches. With none on offer the
@@ -161,6 +180,7 @@ export function BookingDatesScreen({ navigation, route }: Props) {
   const canContinue = Boolean(
     vehicle &&
       (!differentReturn || returnBranch) &&
+      (!wantsDelivery || deliveryLocation) &&
       rangeStart &&
       rangeEnd &&
       selectedDays >= 1 &&
@@ -187,6 +207,9 @@ export function BookingDatesScreen({ navigation, route }: Props) {
         ? { branchId: returnBranch.id, label: returnBranch.name }
         : null,
     );
+    if (!wantsDelivery) {
+      setDeliveryLocation(null);
+    }
     navigation.navigate("BookingExtras", { vehicleId: route.params.vehicleId });
   };
 
@@ -246,6 +269,64 @@ export function BookingDatesScreen({ navigation, route }: Props) {
               <AppIcon name="map-pin" size={20} color={colors.primary} />
             </View>
           </View>
+
+          {canDeliver ? (
+            <>
+              <View className="my-4 h-px bg-border" />
+
+              <View className="flex-row items-center justify-between gap-3">
+                <View className="flex-1 items-start">
+                  <AppText variant="body" className="text-start">
+                    {t("delivery-toggle")}
+                  </AppText>
+                  <AppText variant="caption" muted className="mt-0.5 text-start">
+                    {t("delivery-toggle-hint")}
+                  </AppText>
+                </View>
+                <ToggleSwitch
+                  value={wantsDelivery}
+                  accessibilityLabel={t("delivery-toggle")}
+                  onValueChange={(next) => {
+                    setWantsDelivery(next);
+                    if (next && !deliveryLocation) {
+                      navigation.navigate("BookingDelivery", {
+                        vehicleId: route.params.vehicleId,
+                      });
+                    }
+                  }}
+                />
+              </View>
+
+              {wantsDelivery ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("delivery-location")}
+                  onPress={() =>
+                    navigation.navigate("BookingDelivery", {
+                      vehicleId: route.params.vehicleId,
+                    })
+                  }
+                  className="mt-4 flex-row items-center justify-between gap-3 rounded-2xl border border-border px-4 py-3 active:opacity-70"
+                >
+                  <View className="flex-1 items-start">
+                    <AppText variant="caption" muted>
+                      {t("delivery-location")}
+                    </AppText>
+                    <AppText
+                      variant="label"
+                      numberOfLines={2}
+                      className={`mt-1 text-start ${deliveryLocation ? "" : "text-textMuted"}`}
+                    >
+                      {deliveryLocation
+                        ? deliveryLocation.address || t("delivery-pinned")
+                        : t("choose-delivery-location")}
+                    </AppText>
+                  </View>
+                  <AppIcon name={chevronEnd} size={16} color={colors.textMuted} />
+                </Pressable>
+              ) : null}
+            </>
+          ) : null}
 
           {returnBranches.length > 0 ? (
             <>

@@ -39,5 +39,16 @@
     "11": "December"
   },
   "choose-return-location": "Choose a return branch",
-  "pickup-location-unknown": "Branch not specified"
+  "pickup-location-unknown": "Branch not specified",
+  "delivery-toggle": "Deliver the car to me",
+  "delivery-toggle-hint": "Only inside the area this branch delivers to.",
+  "delivery-location": "Delivery location",
+  "choose-delivery-location": "Choose where to deliver the car",
+  "delivery-pinned": "Point on the map",
+  "delivery-title": "Delivery location",
+  "delivery-hint": "Move the map so the pin is where the car should be delivered.",
+  "delivery-outside": "This branch does not deliver here. Move the pin inside the shaded area.",
+  "delivery-unavailable": "This branch does not offer delivery.",
+  "delivery-my-location": "Go to my location",
+  "delivery-confirm": "Deliver here"
 }

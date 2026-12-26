@@ -1,5 +1,10 @@
+import { AxiosError, AxiosHeaders } from "axios";
+
+import { apiClient } from "../../../lib/api-client";
 import type { Vehicle } from "../../../types";
 import {
+  fetchWelmDeliveryArea,
+  fetchWelmVehicles,
   filterVehiclesByQuery,
   mapWelmVehicleDto,
   type WelmVehicleDto,
@@ -77,5 +82,57 @@ describe("filterVehiclesByQuery", () => {
 
   it("requires every word to match", () => {
     expect(filterVehiclesByQuery(vehicles, "toyota tucson")).toEqual([]);
+  });
+});
+
+describe("branch radius", () => {
+  it("keeps the radius each branch serves", () => {
+    expect(
+      mapWelmVehicleDto({ ...dto, branch: { ...dto.branch, radiusKm: 15 } })
+        .branchRadiusKm,
+    ).toBe(15);
+    expect(mapWelmVehicleDto(dto).branchRadiusKm).toBeUndefined();
+  });
+
+  it("sends only the customer's point; the server applies the radius", async () => {
+    const get = apiClient.get as jest.Mock;
+    get.mockResolvedValue({ data: { vehicles: [], pagination: {} } });
+    await fetchWelmVehicles({ latitude: 24.7, longitude: 46.7 });
+    const params = get.mock.calls[0][1].params;
+    expect(params).toMatchObject({ latitude: 24.7, longitude: 46.7 });
+    expect(params).not.toHaveProperty("radiusKm");
+  });
+});
+
+describe("fetchWelmDeliveryArea", () => {
+  const get = apiClient.get as jest.Mock;
+  beforeEach(() => get.mockReset());
+
+  it("returns the branch's polygon", async () => {
+    const area = {
+      type: "Polygon",
+      coordinates: [[[46, 24], [47, 24], [47, 25], [46, 24]]],
+    };
+    get.mockResolvedValue({ data: { branchId: "b1", deliveryArea: area } });
+    await expect(fetchWelmDeliveryArea("v1")).resolves.toEqual(area);
+    expect(get).toHaveBeenCalledWith("/api/welm/vehicles/v1/delivery-area");
+  });
+
+  it("is null when the branch does not deliver", async () => {
+    get.mockResolvedValue({ data: { branchId: "b1", deliveryArea: null } });
+    await expect(fetchWelmDeliveryArea("v1")).resolves.toBeNull();
+  });
+
+  it("is null while the server does not serve the route", async () => {
+    get.mockRejectedValue(
+      new AxiosError("Not found", "404", undefined, undefined, {
+        status: 404,
+        statusText: "Not Found",
+        data: {},
+        headers: {},
+        config: { headers: new AxiosHeaders() },
+      }),
+    );
+    await expect(fetchWelmDeliveryArea("v1")).resolves.toBeNull();
   });
 });

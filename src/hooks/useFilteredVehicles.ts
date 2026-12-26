@@ -1,11 +1,10 @@
-import { useMemo } from "react";
-
 import { useCompanyVehicles } from "../features/vehicles";
-import { filterVehiclesInRadius } from "../lib/vehicle-radius";
-import { useLocationStore } from "../stores/location-store";
 import type { Vehicle } from "../types";
 
-/** Available cars inside the current map pin and search radius. */
+/**
+ * Available cars whose branch serves the current map pin. Tajeer Plus applies
+ * each branch's own radius, so the list comes back already filtered.
+ */
 export function useFilteredVehicles(): {
   vehicles: Vehicle[];
   isLoading: boolean;
@@ -13,26 +12,14 @@ export function useFilteredVehicles(): {
   isEmpty: boolean;
   refetch: () => void;
 } {
-  const latitude = useLocationStore((state) => state.latitude);
-  const longitude = useLocationStore((state) => state.longitude);
-  const radiusKm = useLocationStore((state) => state.radiusKm);
-  const { vehicles, isLoading, isFetching, isError, refetch } =
+  const { vehicles, isLoading, isError, isEmpty, refetch } =
     useCompanyVehicles();
 
-  const visible = useMemo(() => {
-    if (latitude == null || longitude == null) {
-      return vehicles;
-    }
-    return filterVehiclesInRadius(vehicles, latitude, longitude, radiusKm);
-  }, [latitude, longitude, radiusKm, vehicles]);
-
-  const waitingForMatch = isFetching && visible.length === 0;
-
   return {
-    vehicles: visible,
-    isLoading: isLoading || waitingForMatch,
+    vehicles,
+    isLoading,
     isError,
-    isEmpty: !isLoading && !waitingForMatch && visible.length === 0,
+    isEmpty,
     refetch: () => {
       void refetch();
     },
