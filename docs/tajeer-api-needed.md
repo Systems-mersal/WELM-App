@@ -44,6 +44,14 @@ as listed and shows no invented data. Error bodies follow the existing shape
   the server checks again and answers 400 `delivery_outside_area` or
   `delivery_not_available`, which the review step explains. Bookings come
   back with `deliveryLocation`, shown on the request card.
+- `dailyRate` / `monthlyRate` of a car are the WELM price set in Tajeer Plus
+  (the car's own price, then its WELM price group, then its normal rental
+  rate), and the quote and the booking use the same price. A car the company
+  hides from WELM is left out of the list and answers 404 on its detail
+  (Tajeer Plus branch `feat/welm-price-per-car-or-group`). No change in the
+  app.
+- A `deliveryLocation` that is not a `{ latitude, longitude }` point answers
+  400 `invalid_delivery_location`.
 - Cancel rule the app mirrors: `pending`, or `approved` with no `contractId`.
   It should send the same single cancel push as the staff cancel.
 
