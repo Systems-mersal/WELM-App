@@ -31,6 +31,7 @@ export {
 export {
   reportWelmAuthFailure,
   setWelmAuthFailureHandler,
+  welmAccountErrorKey,
   welmAuthUserMessage,
 } from "./errors/welm-auth-failure";
 export { SignupProgress } from "./ui/SignupProgress";

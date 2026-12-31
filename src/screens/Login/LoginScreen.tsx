@@ -26,6 +26,7 @@ import {
   SocialProvider,
   useAuthStore,
   WelmAuthApiError,
+  welmAccountErrorKey,
   welmAuthUserMessage,
 } from "../../features/auth";
 import { useRtl } from "../../hooks/useRtl";
@@ -78,8 +79,10 @@ export function LoginScreen({ navigation }: Props) {
         debugCode: started.debugCode,
       });
     } catch (error) {
-      const message =
-        error instanceof WelmAuthApiError && error.status === 403
+      const accountKey = welmAccountErrorKey(error);
+      const message = accountKey
+        ? t(accountKey)
+        : error instanceof WelmAuthApiError && error.status === 403
           ? t("not-consumer")
           : welmAuthUserMessage(error, {
               unavailable: t("common:auth.api-unavailable"),
@@ -137,8 +140,10 @@ export function LoginScreen({ navigation }: Props) {
         routeToHome(navigation);
       }
     } catch (error) {
-      const message =
-        error instanceof WelmAuthApiError && error.status === 403
+      const accountKey = welmAccountErrorKey(error);
+      const message = accountKey
+        ? t(accountKey)
+        : error instanceof WelmAuthApiError && error.status === 403
           ? t("not-consumer")
           : error instanceof WelmAuthApiError && error.status === 401
             ? t("invalid-credentials")

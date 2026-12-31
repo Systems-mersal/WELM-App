@@ -206,6 +206,20 @@ apiClient.interceptors.response.use(
       await dropSessionAfterFailedRefresh();
     }
 
+    // The server no longer accepts this session as a WELM customer (the WELM
+    // account was deleted, or the token is not a WELM one). Refreshing cannot
+    // fix that, so sign out. Sign-in and sign-up calls carry no token and are
+    // left to their screens.
+    const serverCode = (error.response?.data as { code?: unknown } | undefined)
+      ?.code;
+    if (
+      status === 403 &&
+      serverCode === "not_welm_consumer" &&
+      Boolean(config?.headers?.Authorization)
+    ) {
+      await dropSessionAfterFailedRefresh();
+    }
+
     return Promise.reject(error);
   },
 );

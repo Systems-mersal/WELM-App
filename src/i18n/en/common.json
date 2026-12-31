@@ -13,7 +13,9 @@
     "signed-in-link-phone": "Your Apple account is connected. Enter your Saudi mobile number below to finish setup.",
     "account-created-title": "Account created",
     "apple-unavailable": "Sign in with Apple is not available on this device.",
-    "apple-failed": "Apple sign-in did not complete. Try again, or use a physical iPhone if you are on the Simulator."
+    "apple-failed": "Apple sign-in did not complete. Try again, or use a physical iPhone if you are on the Simulator.",
+    "not-welm-consumer": "This is a Tajeer Plus account that has not joined WELM yet. Choose “Create a new account” and enter the same email and password.",
+    "password-managed-in-tajeer-plus": "This account also signs in to Tajeer Plus. Change or reset its password in Tajeer Plus."
   },
   "retry": "Retry",
   "cancel": "Cancel",
