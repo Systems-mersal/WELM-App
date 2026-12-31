@@ -1,16 +1,10 @@
 {
   "welcome": "Welcome",
   "greeting": "Welcome",
-  "user-name": "Ahmed Mohammed",
-  "featured": "Featured Car",
   "available-cars": "Available cars",
-  "view-all": "View All",
   "book-now": "Book Now",
   "per-day": "/day",
-  "search-placeholder": "Search for your dream car...",
-  "active-booking": "You have an active booking now",
-  "active-booking-detail": "Mercedes E-Class - ends tomorrow 4:00 PM",
-  "active-booking-cta": "View Booking",
+  "search-placeholder": "Search by make, model or branch",
   "banner-brand": "WELM",
   "banner-tagline": "For luxury car rental",
   "categories": {
@@ -20,23 +14,16 @@
     "sedan": "Sedan",
     "suv": "SUV"
   },
-  "location-title": "Enable location",
+  "location-title": "Your location",
   "location-subtitle": "See cars near you. You can change this later.",
   "location-enable": "Enable location",
   "location-later": "Later",
-  "radius-title": "Search radius",
-  "radius-label": "Radius",
-  "radius-confirm": "Confirm",
+  "location-confirm": "Confirm",
   "location-search-placeholder": "Search for a city, area, or address",
   "location-search-clear": "Clear search",
   "location-search-empty": "No places found. Try a different name.",
   "location-search-error": "Search is unavailable right now. Try again.",
   "map-pin-hint": "Move the map and drop the pin on a place",
-  "radius-km": {
-    "10": "10 km",
-    "30": "30 km",
-    "50": "50 km"
-  },
   "error-denied": "Location permission was denied.",
   "error-unavailable": "Turn on Location Services to continue.",
   "error-failed": "Couldn't get your location. Try again.",
@@ -46,13 +33,21 @@
   "change-location": "Change location",
   "reset-location": "Reset to current location",
   "expand-map": "Enlarge map",
-  "change-radius": "Change radius",
   "use-current-location": "Use current location",
   "empty-title": "No cars in this area",
-  "empty-subtitle": "Try a larger radius or search in a nearby city.",
+  "empty-subtitle": "No branch serves this spot yet. Move the pin or search in a nearby city.",
   "nearest-city": "Nearest city: {{city}}",
   "search-nearest-city": "Search this city",
   "sheet-close": "Close",
   "categories-all": "All",
-  "fleet-empty": "No cars available right now."
+  "fleet-empty": "No cars available right now.",
+  "search-empty": "No cars match “{{query}}” in this area.",
+  "search-clear": "Clear search",
+  "user-name": "Guest",
+  "cities": {
+    "khobar": "Khobar",
+    "dammam": "Dammam",
+    "riyadh": "Riyadh",
+    "jeddah": "Jeddah"
+  }
 }

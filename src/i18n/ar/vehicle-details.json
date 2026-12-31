@@ -38,5 +38,7 @@
     "close": "إغلاق",
     "counter": "{{current}} / {{total}}",
     "zoom-hint": "قرّب بإصبعين أو انقر مرتين للتكبير"
-  }
+  },
+  "open-in-maps": "فتح في الخرائط",
+  "pickup-location-unknown": "ستؤكد شركة التأجير فرع الاستلام."
 }

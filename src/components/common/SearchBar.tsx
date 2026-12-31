@@ -44,7 +44,12 @@ export function SearchBar({
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
-        className="flex-1 text-start text-[14px] text-textMuted"
+        returnKeyType="search"
+        autoCorrect={false}
+        autoCapitalize="none"
+        clearButtonMode="while-editing"
+        accessibilityLabel={placeholder || t("a11y.search")}
+        className="flex-1 text-start text-[14px] text-text"
         style={{
           fontFamily: fontFamily.regular,
           fontSize: 14,

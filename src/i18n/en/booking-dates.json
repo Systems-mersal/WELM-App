@@ -5,7 +5,6 @@
   "return-date": "Return Date",
   "pickup-location": "Pickup Location",
   "return-location": "Return Location",
-  "pickup-location-value": "King Khalid Airport, Gate 5",
   "different-return-location": "Different return location",
   "pickup-time": "Pickup Time",
   "return-time": "Return Time",
@@ -16,7 +15,6 @@
   "select-dates": "Select start and end dates",
   "select-range-hint": "Tap start date, then end date. Past dates are disabled.",
   "max-days": "A rental cannot be longer than {{max}} days. Tajeer will not accept a longer contract.",
-  "days-short": "5 days",
   "weekdays": {
     "0": "Sun",
     "1": "Mon",
@@ -39,5 +37,18 @@
     "9": "October",
     "10": "November",
     "11": "December"
-  }
+  },
+  "choose-return-location": "Choose a return branch",
+  "pickup-location-unknown": "Branch not specified",
+  "delivery-toggle": "Deliver the car to me",
+  "delivery-toggle-hint": "Only inside the area this branch delivers to.",
+  "delivery-location": "Delivery location",
+  "choose-delivery-location": "Choose where to deliver the car",
+  "delivery-pinned": "Point on the map",
+  "delivery-title": "Delivery location",
+  "delivery-hint": "Move the map so the pin is where the car should be delivered.",
+  "delivery-outside": "This branch does not deliver here. Move the pin inside the shaded area.",
+  "delivery-unavailable": "This branch does not offer delivery.",
+  "delivery-my-location": "Go to my location",
+  "delivery-confirm": "Deliver here"
 }

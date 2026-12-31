@@ -5,7 +5,6 @@
   "return-date": "تاريخ الإرجاع",
   "pickup-location": "موقع الاستلام",
   "return-location": "موقع الإرجاع",
-  "pickup-location-value": "مطار الملك خالد، بوابة رقم ٥",
   "different-return-location": "موقع إرجاع مختلف",
   "pickup-time": "وقت الاستلام",
   "return-time": "وقت الإرجاع",
@@ -16,7 +15,6 @@
   "select-dates": "اختر تاريخ البداية والنهاية",
   "select-range-hint": "اضغط تاريخ البداية ثم النهاية. التواريخ الماضية معطّلة.",
   "max-days": "مدة الإيجار لا يمكن أن تتجاوز {{max}} يوماً. تأجير لا يقبل عقداً أطول من ذلك.",
-  "days-short": "٥ أيام",
   "weekdays": {
     "0": "أحد",
     "1": "إثن",
@@ -39,5 +37,18 @@
     "9": "أكتوبر",
     "10": "نوفمبر",
     "11": "ديسمبر"
-  }
+  },
+  "choose-return-location": "اختر فرع الإرجاع",
+  "pickup-location-unknown": "الفرع غير محدد",
+  "delivery-toggle": "توصيل السيارة إلي",
+  "delivery-toggle-hint": "داخل المنطقة التي يوصّل إليها هذا الفرع فقط.",
+  "delivery-location": "موقع التوصيل",
+  "choose-delivery-location": "اختر مكان توصيل السيارة",
+  "delivery-pinned": "نقطة على الخريطة",
+  "delivery-title": "موقع التوصيل",
+  "delivery-hint": "حرّك الخريطة ليكون الدبوس في مكان توصيل السيارة.",
+  "delivery-outside": "هذا الفرع لا يوصّل إلى هنا. حرّك الدبوس داخل المنطقة المظللة.",
+  "delivery-unavailable": "هذا الفرع لا يقدّم خدمة التوصيل.",
+  "delivery-my-location": "انتقل إلى موقعي",
+  "delivery-confirm": "التوصيل هنا"
 }

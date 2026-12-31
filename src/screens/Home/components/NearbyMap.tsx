@@ -10,6 +10,8 @@ import type { Vehicle } from "../../../types";
 const METERS_PER_KM = 1000;
 const KM_PER_LAT_DEGREE = 111;
 const REGION_PADDING = 2.4;
+/** How much of the area around the pin the map shows at first. */
+const MAP_SPAN_KM = 20;
 const PIN_WIDTH = 28;
 const PIN_HEAD = 28;
 const PIN_STEM = 18;
@@ -18,7 +20,6 @@ const PIN_HEIGHT = PIN_HEAD + PIN_STEM;
 type NearbyMapProps = {
   latitude: number;
   longitude: number;
-  radiusKm: number;
   height: number;
   vehicles: Vehicle[];
   focusNonce: number;
@@ -30,11 +31,8 @@ type NearbyMapProps = {
   onVehiclePress: (vehicleId: string) => void;
 };
 
-function regionFor(latitude: number, longitude: number, radiusKm: number) {
-  const latitudeDelta = Math.max(
-    (radiusKm * REGION_PADDING) / KM_PER_LAT_DEGREE,
-    0.05,
-  );
+function regionFor(latitude: number, longitude: number) {
+  const latitudeDelta = (MAP_SPAN_KM * REGION_PADDING) / KM_PER_LAT_DEGREE;
   return {
     latitude,
     longitude,
@@ -43,10 +41,37 @@ function regionFor(latitude: number, longitude: number, radiusKm: number) {
   };
 }
 
+/** One circle per branch: the radius that branch serves, set in Tajeer Plus. */
+function branchServiceAreas(vehicles: Vehicle[]) {
+  const areas = new Map<
+    string,
+    { key: string; latitude: number; longitude: number; radiusKm: number }
+  >();
+  for (const vehicle of vehicles) {
+    if (
+      vehicle.latitude == null ||
+      vehicle.longitude == null ||
+      vehicle.branchRadiusKm == null
+    ) {
+      continue;
+    }
+    const key =
+      vehicle.branchId ?? `${vehicle.latitude},${vehicle.longitude}`;
+    if (!areas.has(key)) {
+      areas.set(key, {
+        key,
+        latitude: vehicle.latitude,
+        longitude: vehicle.longitude,
+        radiusKm: vehicle.branchRadiusKm,
+      });
+    }
+  }
+  return [...areas.values()];
+}
+
 export function NearbyMap({
   latitude,
   longitude,
-  radiusKm,
   height,
   vehicles,
   focusNonce,
@@ -60,12 +85,13 @@ export function NearbyMap({
   const { t } = useTranslation("home");
   const mapRef = useRef<MapView>(null);
   const skipRegion = useRef(true);
-  const pointRef = useRef({ latitude, longitude, radiusKm });
-  pointRef.current = { latitude, longitude, radiusKm };
+  const pointRef = useRef({ latitude, longitude });
+  pointRef.current = { latitude, longitude };
   const [mapSize, setMapSize] = useState({ width: 0, height: 0 });
   const pins = vehicles.filter(
     (vehicle) => vehicle.latitude != null && vehicle.longitude != null,
   );
+  const branchAreas = branchServiceAreas(pins);
 
   useEffect(() => {
     if (focusNonce === 0) {
@@ -74,7 +100,7 @@ export function NearbyMap({
     const point = pointRef.current;
     skipRegion.current = true;
     mapRef.current?.animateToRegion(
-      regionFor(point.latitude, point.longitude, point.radiusKm),
+      regionFor(point.latitude, point.longitude),
       350,
     );
   }, [focusNonce]);
@@ -95,7 +121,7 @@ export function NearbyMap({
       <MapView
         ref={mapRef}
         style={StyleSheet.absoluteFill}
-        initialRegion={regionFor(latitude, longitude, radiusKm)}
+        initialRegion={regionFor(latitude, longitude)}
         scrollEnabled
         zoomEnabled
         pitchEnabled={false}
@@ -114,13 +140,16 @@ export function NearbyMap({
           onCommit(next.latitude, next.longitude);
         }}
       >
-        <Circle
-          center={{ latitude, longitude }}
-          radius={radiusKm * METERS_PER_KM}
-          strokeWidth={2}
-          strokeColor={colors.primary}
-          fillColor={`${colors.primary}22`}
-        />
+        {branchAreas.map((area) => (
+          <Circle
+            key={area.key}
+            center={{ latitude: area.latitude, longitude: area.longitude }}
+            radius={area.radiusKm * METERS_PER_KM}
+            strokeWidth={1.5}
+            strokeColor={colors.primary}
+            fillColor={`${colors.primary}1A`}
+          />
+        ))}
         {pins.map((vehicle) => (
           <Marker
             key={vehicle.id}

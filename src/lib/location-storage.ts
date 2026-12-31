@@ -4,26 +4,14 @@ import { parseCityKey, type CityKey } from "../constants/search-cities";
 
 const LOCATION_KEY = "welm.deviceLocation.v1";
 
-export type LocationRadiusKm = 10 | 30 | 50;
 export type StoredLocationStatus = "granted" | "denied" | "skipped" | "city";
-
-export const LOCATION_RADIUS_OPTIONS: readonly LocationRadiusKm[] = [10, 30, 50];
-export const DEFAULT_RADIUS_KM: LocationRadiusKm = 30;
 
 export type StoredDeviceLocation = {
   status: StoredLocationStatus;
   latitude?: number;
   longitude?: number;
-  radiusKm?: LocationRadiusKm;
   cityKey?: CityKey;
 };
-
-export function parseRadiusKm(value: number | undefined): LocationRadiusKm {
-  if (value === 10 || value === 30 || value === 50) {
-    return value;
-  }
-  return DEFAULT_RADIUS_KM;
-}
 
 function isStoredStatus(value: string | undefined): value is StoredLocationStatus {
   return (
@@ -54,9 +42,6 @@ export async function loadDeviceLocation(): Promise<StoredDeviceLocation | null>
         typeof parsed.latitude === "number" ? parsed.latitude : undefined,
       longitude:
         typeof parsed.longitude === "number" ? parsed.longitude : undefined,
-      radiusKm: parseRadiusKm(
-        typeof parsed.radiusKm === "number" ? parsed.radiusKm : undefined,
-      ),
       cityKey: cityKey ?? undefined,
     };
   } catch {

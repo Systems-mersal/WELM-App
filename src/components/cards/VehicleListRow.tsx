@@ -7,7 +7,7 @@ import { colors } from "../../theme/colors";
 import { fontFamily } from "../../theme/typography";
 import { AppIcon } from "../icons/AppIcon";
 import { AppText } from "../typography/AppText";
-import { useVehicleLabel } from "../common/CategoryChips";
+import { vehicleLabel } from "../../features/vehicles/vehicle-label";
 
 export interface VehicleListRowProps {
   vehicle: Vehicle;
@@ -23,7 +23,7 @@ export const VehicleListRow = memo(function VehicleListRow({
   onPress,
 }: VehicleListRowProps) {
   const { t } = useTranslation(["home", "common"]);
-  const { name, location } = useVehicleLabel(vehicle);
+  const { name, location } = vehicleLabel(vehicle);
 
   const brandModel = [vehicle.brand, vehicle.model]
     .filter(Boolean)
@@ -42,8 +42,14 @@ export const VehicleListRow = memo(function VehicleListRow({
     >
       <Image
         source={vehicle.imageSource}
-        style={{ width: 124, height: 112, margin: 8, borderRadius: 14 }}
-        resizeMode="cover"
+        style={{
+          width: 124,
+          height: 112,
+          margin: 8,
+          borderRadius: 14,
+          backgroundColor: colors.background,
+        }}
+        resizeMode={vehicle.hasPhoto ? "cover" : "contain"}
       />
 
       <View className="min-w-0 flex-1 justify-between gap-2 p-3 ps-1">

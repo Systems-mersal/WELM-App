@@ -37,12 +37,15 @@ export type RootStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   VehicleDetails: { vehicleId: string };
   BookingDates: { vehicleId: string };
+  BookingDelivery: { vehicleId: string };
   BookingExtras: { vehicleId: string };
   BookingReview: { vehicleId: string };
   BookingConfirmed: { vehicleId?: string; bookingId?: string };
   BookingDetail: { bookingId: string };
   Notifications: undefined;
   Documents: undefined;
+  Favorites: undefined;
+  ChangePassword: undefined;
   LocationRationale: undefined;
   LocationRadius: undefined;
 };

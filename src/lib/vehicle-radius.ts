@@ -2,8 +2,6 @@ import {
   SEARCH_CITIES,
   type CityKey,
 } from "../constants/search-cities";
-import type { LocationRadiusKm } from "./location-storage";
-import type { Vehicle } from "../types";
 
 const EARTH_RADIUS_KM = 6371;
 
@@ -26,23 +24,6 @@ export function haversineKm(
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
   return 2 * EARTH_RADIUS_KM * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-export function filterVehiclesInRadius(
-  vehicles: Vehicle[],
-  latitude: number,
-  longitude: number,
-  radiusKm: LocationRadiusKm,
-): Vehicle[] {
-  return vehicles.filter((vehicle) => {
-    if (vehicle.latitude == null || vehicle.longitude == null) {
-      return false;
-    }
-    return (
-      haversineKm(latitude, longitude, vehicle.latitude, vehicle.longitude) <=
-      radiusKm
-    );
-  });
 }
 
 export function findNearestCityKey(

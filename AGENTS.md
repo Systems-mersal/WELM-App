@@ -29,3 +29,15 @@ Single source: [`src/theme/palette.json`](src/theme/palette.json) — imported b
 ## Screen shell
 
 Use [`Screen`](src/components/common/Screen.tsx) for page chrome (safe area, scroll, keyboard). Use [`StackScreenHeader`](src/components/layout/StackScreenHeader.tsx) for secondary stack screens. Booking flow keeps `BookingStepHeader` + sticky bar.
+
+## Checks
+
+`pnpm typecheck`, `pnpm lint`, `pnpm test` run on every PR ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). pnpm is the package manager (`pnpm-lock.yaml`); `package-lock.json` is stale.
+
+## Build config
+
+[`app.config.js`](app.config.js) layers env values over `app.json`: `EAS_PROJECT_ID` (push) and `GOOGLE_MAPS_ANDROID_API_KEY` (Android maps). Build profiles are in [`eas.json`](eas.json). Crash reporting (`src/lib/monitoring.ts`) is off until `EXPO_PUBLIC_SENTRY_DSN` is set. `@sentry/react-native` is a native module: run `npx expo prebuild` and `pod install` after pulling it.
+
+## Server routes not deployed yet
+
+[`docs/tajeer-api-needed.md`](docs/tajeer-api-needed.md) lists the `/api/welm/*` routes the app calls that Tajeer Plus does not serve yet, and how each screen behaves until it does. Do not add mock data to fill those gaps.

@@ -23,12 +23,14 @@ import { LocaleRoot } from "./src/components/locale/LocaleRoot";
 import { getStoredLanguage } from "./src/lib/language-storage";
 import { PaymentProvider } from "./src/payments";
 import { fetchWelmMe, mapWelmSessionToAuthUser } from "./src/features/auth";
+import { initMonitoring } from "./src/lib/monitoring";
 import { queryClient } from "./src/lib/query-client";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { useAuthStore } from "./src/stores/auth-store";
 import { useLocationStore } from "./src/stores/location-store";
 import { colors } from "./src/theme/colors";
 
+initMonitoring();
 WebBrowser.maybeCompleteAuthSession();
 
 export default function App() {

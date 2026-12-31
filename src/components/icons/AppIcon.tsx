@@ -30,11 +30,16 @@ const FEATHER_ICON_MAP = {
   lock: "lock",
   crosshair: "crosshair",
   maximize: "maximize-2",
+  "wifi-off": "wifi-off",
+  "file-text": "file-text",
+  trash: "trash-2",
+  key: "key",
 } as const;
 
 const IONICONS_LOGO_MAP = {
   apple: "logo-apple",
   google: "logo-google",
+  "heart-filled": "heart",
 } as const;
 
 export type AppIconName =

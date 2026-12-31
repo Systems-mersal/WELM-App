@@ -16,13 +16,11 @@ export function useCompanyVehicles() {
   const locationHydrated = useLocationStore((state) => state.hydrated);
   const latitude = useLocationStore((state) => state.latitude);
   const longitude = useLocationStore((state) => state.longitude);
-  const radiusKm = useLocationStore((state) => state.radiusKm);
   const near =
     latitude != null && longitude != null
       ? {
           latitude: roundCoordinate(latitude),
           longitude: roundCoordinate(longitude),
-          radiusKm,
         }
       : null;
 
@@ -32,20 +30,17 @@ export function useCompanyVehicles() {
       accessToken ? "auth" : "anon",
       near?.latitude ?? null,
       near?.longitude ?? null,
-      near?.radiusKm ?? null,
     ],
     enabled: Boolean(accessToken) && locationHydrated,
     placeholderData: keepPreviousData,
     queryFn: async ({ queryKey }): Promise<Vehicle[]> => {
       const latitude = typeof queryKey[3] === "number" ? queryKey[3] : undefined;
       const longitude = typeof queryKey[4] === "number" ? queryKey[4] : undefined;
-      const radius = typeof queryKey[5] === "number" ? queryKey[5] : undefined;
       const response = await fetchWelmVehicles({
         page: 1,
         limit: 100,
         latitude,
         longitude,
-        radiusKm: radius,
       });
       return response.vehicles.map(mapWelmVehicleDto);
     },

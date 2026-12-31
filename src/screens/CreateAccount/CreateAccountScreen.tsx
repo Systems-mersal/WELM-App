@@ -34,6 +34,7 @@ import {
   SocialProvider,
   useAuthStore,
   WelmAuthApiError,
+  welmAccountErrorKey,
   welmAuthUserMessage,
 } from "../../features/auth";
 import type { RootStackParamList } from "../../navigation/types";
@@ -279,10 +280,13 @@ export function CreateAccountScreen({ navigation }: Props) {
         debugCode: started.debugCode,
       });
     } catch (error) {
-      const message = welmAuthUserMessage(error, {
-        unavailable: t("common:auth.api-unavailable"),
-        fallback: t("common:error"),
-      });
+      const accountKey = welmAccountErrorKey(error);
+      const message = accountKey
+        ? t(accountKey)
+        : welmAuthUserMessage(error, {
+            unavailable: t("common:auth.api-unavailable"),
+            fallback: t("common:error"),
+          });
       setAuthError(message);
       reportWelmAuthFailure(error, message, t("common:error"));
     } finally {

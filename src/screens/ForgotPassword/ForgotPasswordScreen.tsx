@@ -39,6 +39,8 @@ function resetErrorKey(error: unknown): string | null {
     return null;
   }
   switch (error.serverCode) {
+    case "password_managed_in_tajeer_plus":
+      return "common:auth.password-managed-in-tajeer-plus";
     case "invalid_code":
       return "forgot-code-invalid";
     case "expired":

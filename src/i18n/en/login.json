@@ -21,7 +21,7 @@
   "auth-error-dismiss": "Dismiss error",
   "forgot-password": "Forgot password?",
   "forgot-title": "Reset password",
-  "forgot-subtitle": "Enter your email and we will send a code to reset your password.",
+  "forgot-subtitle": "Enter your email and we will send a code to reset your password. If this email is also your Tajeer Plus account, reset the password in Tajeer Plus.",
   "forgot-send": "Send code",
   "forgot-sent": "Enter the code sent to {{email}}, then choose a new password.",
   "forgot-code": "Verification code",

@@ -1,7 +1,6 @@
 import React from "react";
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   View,
   type ScrollViewProps,
@@ -44,10 +43,9 @@ export function Screen({
   );
 
   const content = keyboard ? (
-    <KeyboardAvoidingView
-      className="flex-1"
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    // Android draws edge-to-edge, so the window no longer shrinks for the
+    // keyboard: without a behavior the inputs stay under it.
+    <KeyboardAvoidingView className="flex-1" behavior="padding">
       {body}
     </KeyboardAvoidingView>
   ) : (

@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   ScrollView,
   View,
@@ -10,18 +9,16 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import mapPlaceholder from "../../assets/figma/cars/map-placeholder.png";
-import mercedesDetail from "../../assets/figma/cars/mercedes-detail.png";
 import { AppButton } from "../../components/buttons/AppButton";
-import { useVehicleLabel } from "../../components/common/CategoryChips";
 import { AppIcon } from "../../components/icons/AppIcon";
+import { BranchMap } from "../../components/maps/BranchMap";
 import { VehicleGallery } from "../../components/media/VehicleGallery";
 import { AppText } from "../../components/typography/AppText";
-import { getVehicleById } from "../../constants/vehicles";
-import { useWelmVehicle } from "../../features/vehicles";
+import { useWelmVehicle, vehicleLabel } from "../../features/vehicles";
 import { useRtl } from "../../hooks/useRtl";
 import type { RootStackParamList } from "../../navigation/types";
 import { useBookingDraftStore } from "../../stores/booking-draft-store";
+import { useFavoritesStore } from "../../stores/favorites-store";
 import { colors } from "../../theme/colors";
 import { StickyBottomBar } from "../shared/BookingUi";
 
@@ -30,45 +27,32 @@ type Props = NativeStackScreenProps<RootStackParamList, "VehicleDetails">;
 const FEATURE_KEYS = ["wifi", "sound", "ac"] as const;
 
 export function VehicleDetailsScreen({ navigation, route }: Props) {
-  const { t } = useTranslation(["vehicle-details", "vehicles", "common"]);
+  const { t } = useTranslation(["vehicle-details", "common"]);
   const insets = useSafeAreaInsets();
   const { chevronStart } = useRtl();
-  const [isFavorite, setIsFavorite] = useState(false);
   const vehicleId = route.params.vehicleId;
-  const mockVehicle = getVehicleById(vehicleId);
+  const isFavorite = useFavoritesStore((state) =>
+    state.vehicleIds.includes(vehicleId),
+  );
+  const toggleFavorite = useFavoritesStore((state) => state.toggle);
   const {
-    data: apiVehicle,
+    data: vehicle,
     isLoading,
     isError,
     refetch,
-  } = useWelmVehicle(mockVehicle ? undefined : vehicleId);
+  } = useWelmVehicle(vehicleId);
 
-  const vehicle = mockVehicle ?? apiVehicle;
-  const { name } = useVehicleLabel(
-    vehicle ?? {
-      id: vehicleId,
-      brand: "",
-      model: "",
-      pricePerDay: 0,
-      rating: 0,
-      category: "luxury",
-      image: "",
-      imageSource: mercedesDetail,
-      seats: 5,
-      transmission: "automatic",
-      fuelType: "petrol",
-    },
-  );
+  const name = vehicle ? vehicleLabel(vehicle).name : "";
 
   const galleryImages = useMemo(() => {
-    if (!vehicle) return [mercedesDetail];
+    if (!vehicle) return [];
     if (vehicle.gallery?.length) return vehicle.gallery;
-    return [vehicle.id === "mercedes-e350" ? mercedesDetail : vehicle.imageSource];
+    return [vehicle.imageSource];
   }, [vehicle]);
 
   const setVehicleId = useBookingDraftStore((state) => state.setVehicleId);
 
-  if (!mockVehicle && isLoading) {
+  if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
         <ActivityIndicator color={colors.primary} />
@@ -76,23 +60,28 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
     );
   }
 
-  if (!vehicle || (!mockVehicle && isError)) {
+  if (!vehicle || isError) {
     return (
       <View className="flex-1 items-center justify-center gap-3 bg-background px-6">
         <AppText className="text-center">{t("common:error")}</AppText>
-        {!mockVehicle ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              void refetch();
-            }}
-            className="rounded-pill bg-primary px-5 py-2 active:opacity-80"
-          >
-            <AppText variant="caption" className="text-white">
-              {t("common:retry")}
-            </AppText>
-          </Pressable>
-        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            void refetch();
+          }}
+          className="rounded-pill bg-primary px-5 py-2 active:opacity-80"
+        >
+          <AppText variant="caption" className="text-white">
+            {t("common:retry")}
+          </AppText>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.goBack()}
+          className="rounded-pill border border-border px-5 py-2 active:opacity-80"
+        >
+          <AppText variant="caption">{t("common:back")}</AppText>
+        </Pressable>
       </View>
     );
   }
@@ -127,14 +116,17 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
           >
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t("common:a11y.favorite")}
-              onPress={() => setIsFavorite((prev) => !prev)}
+              accessibilityLabel={t(
+                isFavorite ? "common:a11y.unfavorite" : "common:a11y.favorite",
+              )}
+              accessibilityState={{ selected: isFavorite }}
+              onPress={() => toggleFavorite(vehicleId)}
               className="h-[38px] w-[38px] items-center justify-center rounded-full bg-white/90 active:opacity-70"
             >
               <AppIcon
-                name="heart"
+                name={isFavorite ? "heart-filled" : "heart"}
                 size={18}
-                color={isFavorite ? colors.primary : colors.text}
+                color={isFavorite ? colors.danger : colors.text}
               />
             </Pressable>
             <Pressable
@@ -239,13 +231,23 @@ export function VehicleDetailsScreen({ navigation, route }: Props) {
           <AppText variant="subtitle" className="mt-6 text-start">
             {t("vehicle-details:pickup-location")}
           </AppText>
-          <View className="relative mt-3 h-[100px] overflow-hidden rounded-[20px]">
-            <Image source={mapPlaceholder} className="h-full w-full" resizeMode="cover" />
-            <View className="absolute inset-0 items-center justify-center">
-              <View className="h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm">
+          <View className="mt-3">
+            {vehicle.latitude != null && vehicle.longitude != null ? (
+              <BranchMap
+                latitude={vehicle.latitude}
+                longitude={vehicle.longitude}
+                label={vehicle.locationLabel}
+                openLabel={t("vehicle-details:open-in-maps")}
+              />
+            ) : (
+              <View className="flex-row items-center gap-2 rounded-xl border border-border bg-white px-4 py-4">
                 <AppIcon name="map-pin" size={16} color={colors.primary} />
+                <AppText variant="body" className="flex-1 text-start">
+                  {vehicle.locationLabel ??
+                    t("vehicle-details:pickup-location-unknown")}
+                </AppText>
               </View>
-            </View>
+            )}
           </View>
         </View>
       </ScrollView>

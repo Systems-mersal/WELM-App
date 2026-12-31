@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
@@ -7,22 +7,16 @@ import {
   TextInput,
   View,
 } from "react-native";
-import MapView, { Circle } from "react-native-maps";
+import MapView from "react-native-maps";
 import { useTranslation } from "react-i18next";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-import { CategoryChips } from "../../components/common/CategoryChips";
 import { Screen } from "../../components/common/Screen";
 import { AppIcon } from "../../components/icons/AppIcon";
 import { StackScreenHeader } from "../../components/layout/StackScreenHeader";
 import { AppText } from "../../components/typography/AppText";
 import { useRtl } from "../../hooks/useRtl";
 import { searchPlaces, type PlaceSearchResult } from "../../lib/device-location";
-import {
-  LOCATION_RADIUS_OPTIONS,
-  parseRadiusKm,
-  type LocationRadiusKm,
-} from "../../lib/location-storage";
 import type { RootStackParamList } from "../../navigation/types";
 import { useLocationStore } from "../../stores/location-store";
 import { colors } from "../../theme/colors";
@@ -30,16 +24,19 @@ import { fontFamily } from "../../theme/typography";
 
 type Props = NativeStackScreenProps<RootStackParamList, "LocationRadius">;
 
-const METERS_PER_KM = 1000;
-/** Degrees of latitude ≈ 111 km. Pad so the circle stays in view. */
+/** Degrees of latitude ≈ 111 km. */
 const KM_PER_LAT_DEGREE = 111;
-const REGION_PADDING = 2.4;
+/**
+ * Area shown around the pin. The search radius itself is not chosen here:
+ * every branch has a fixed one in Tajeer Plus, which the server applies.
+ */
+const MAP_SPAN_KM = 24;
 
 type SearchState = "idle" | "loading" | "done" | "error";
 type MapPoint = { latitude: number; longitude: number };
 
-function regionFor(point: MapPoint, radiusKm: number) {
-  const latitudeDelta = (radiusKm * REGION_PADDING) / KM_PER_LAT_DEGREE;
+function regionFor(point: MapPoint) {
+  const latitudeDelta = MAP_SPAN_KM / KM_PER_LAT_DEGREE;
   return {
     latitude: point.latitude,
     longitude: point.longitude,
@@ -53,14 +50,9 @@ export function LocationRadiusScreen({ navigation }: Props) {
   const { textAlign, writingDirection } = useRtl();
   const latitude = useLocationStore((state) => state.latitude);
   const longitude = useLocationStore((state) => state.longitude);
-  const storedRadiusKm = useLocationStore((state) => state.radiusKm);
-  const setRadiusKm = useLocationStore((state) => state.setRadiusKm);
   const setSearchPoint = useLocationStore((state) => state.setSearchPoint);
   const enableLocation = useLocationStore((state) => state.enableLocation);
   const requesting = useLocationStore((state) => state.requesting);
-  const [draftRadiusKm, setDraftRadiusKm] = useState<LocationRadiusKm>(
-    storedRadiusKm,
-  );
   const [draftPoint, setDraftPoint] = useState(() =>
     latitude != null && longitude != null ? { latitude, longitude } : null,
   );
@@ -69,9 +61,6 @@ export function LocationRadiusScreen({ navigation }: Props) {
   const [results, setResults] = useState<PlaceSearchResult[]>([]);
   const mapRef = useRef<MapView>(null);
   const [mapSize, setMapSize] = useState({ width: 0, height: 0 });
-  const pointRef = useRef(draftPoint);
-  const skipRadiusZoom = useRef(true);
-  pointRef.current = draftPoint;
 
   useEffect(() => {
     if (draftPoint) {
@@ -84,34 +73,13 @@ export function LocationRadiusScreen({ navigation }: Props) {
     void enableLocation();
   }, [draftPoint, enableLocation, latitude, longitude]);
 
-  const radiusOptions = useMemo(
-    () =>
-      LOCATION_RADIUS_OPTIONS.map((km) => ({
-        key: String(km),
-        label: t(`radius-km.${km}`),
-      })),
-    [t],
-  );
-
   const cameraRef = useRef<ReturnType<typeof regionFor> | null>(
-    draftPoint ? regionFor(draftPoint, draftRadiusKm) : null,
+    draftPoint ? regionFor(draftPoint) : null,
   );
   if (!cameraRef.current && draftPoint) {
-    cameraRef.current = regionFor(draftPoint, draftRadiusKm);
+    cameraRef.current = regionFor(draftPoint);
   }
   const initialRegion = cameraRef.current;
-
-  useEffect(() => {
-    if (skipRadiusZoom.current) {
-      skipRadiusZoom.current = false;
-      return;
-    }
-    const point = pointRef.current;
-    if (!point) {
-      return;
-    }
-    mapRef.current?.animateToRegion(regionFor(point, draftRadiusKm), 280);
-  }, [draftRadiusKm]);
 
   const runSearch = async () => {
     const trimmed = query.trim();
@@ -142,7 +110,7 @@ export function LocationRadiusScreen({ navigation }: Props) {
     setQuery(result.title);
     setResults([]);
     setSearchState("idle");
-    mapRef.current?.animateToRegion(regionFor(next, draftRadiusKm), 350);
+    mapRef.current?.animateToRegion(regionFor(next), 350);
   };
 
   const handleConfirm = () => {
@@ -152,7 +120,6 @@ export function LocationRadiusScreen({ navigation }: Props) {
     ) {
       setSearchPoint(draftPoint.latitude, draftPoint.longitude);
     }
-    setRadiusKm(draftRadiusKm);
     navigation.goBack();
   };
 
@@ -165,7 +132,7 @@ export function LocationRadiusScreen({ navigation }: Props) {
         contentClassName="px-0 items-center justify-center"
         header={
           <StackScreenHeader
-            title={t("radius-title")}
+            title={t("location-title")}
             onBack={() => navigation.goBack()}
           />
         }
@@ -188,7 +155,7 @@ export function LocationRadiusScreen({ navigation }: Props) {
       contentClassName="px-0"
       header={
         <StackScreenHeader
-          title={t("radius-title")}
+          title={t("location-title")}
           onBack={() => navigation.goBack()}
         />
       }
@@ -222,15 +189,7 @@ export function LocationRadiusScreen({ navigation }: Props) {
               longitude: next.longitude,
             });
           }}
-        >
-          <Circle
-            center={draftPoint}
-            radius={draftRadiusKm * METERS_PER_KM}
-            strokeWidth={2}
-            strokeColor={colors.primary}
-            fillColor={`${colors.primary}33`}
-          />
-        </MapView>
+        />
         {mapSize.width > 0 && mapSize.height > 0 ? (
           <View
             pointerEvents="none"
@@ -339,22 +298,14 @@ export function LocationRadiusScreen({ navigation }: Props) {
         <AppText variant="caption" muted className="text-start">
           {t("map-pin-hint")}
         </AppText>
-        <AppText variant="subtitle" className="text-start text-text">
-          {t("radius-label")}
-        </AppText>
-        <CategoryChips
-          categories={radiusOptions}
-          selectedKey={String(draftRadiusKm)}
-          onSelect={(key) => setDraftRadiusKm(parseRadiusKm(Number(key)))}
-        />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t("radius-confirm")}
+          accessibilityLabel={t("location-confirm")}
           onPress={handleConfirm}
           className="h-14 items-center justify-center rounded-pill bg-primary active:opacity-90"
         >
           <AppText variant="button" className="text-white">
-            {t("radius-confirm")}
+            {t("location-confirm")}
           </AppText>
         </Pressable>
       </View>
