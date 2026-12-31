@@ -37,6 +37,9 @@ function errorKey(error: unknown): string | null {
       return "change-password.too-short";
     case "no_password":
       return "change-password.no-password";
+    case "password_managed_in_tajeer_plus":
+      // The login is also a Tajeer Plus account: its password is changed there.
+      return "common:auth.password-managed-in-tajeer-plus";
     default:
       // Supabase-style 400/401 without a code: the current password failed.
       return error.status === 401 || error.status === 403
